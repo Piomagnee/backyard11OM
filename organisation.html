@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <meta
+      content="Backyard des Pionniers de Magnée, le 1er mai 2027 : 12 heures sur une boucle de 4,1 km. Solo ou relais de 2 à 6, 20 € par personne."
+      name="description"
+    />
+    <title>Organisation · Backyard Magnée</title>
+    <link href="assets/style.css" rel="stylesheet" />
+    <script src="config.js"></script>
+    <style>
+      #action-feedback {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 9999;
+        max-width: min(440px, calc(100vw - 40px));
+        padding: 15px 18px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+        background: #173b30;
+        color: white;
+        border-left: 5px solid #53d69a;
+        font-size: 15px;
+        line-height: 1.45;
+        display: none;
+      }
+      #action-feedback.show {
+        display: block;
+      }
+      #action-feedback.error {
+        background: #5a1f25;
+        border-left-color: #ff9d9d;
+      }
+      #action-feedback.pending {
+        background: #2c3d4c;
+        border-left-color: #a6c9e5;
+      }
+      #action-feedback button {
+        float: right;
+        margin-left: 12px;
+        background: transparent;
+        border: 0;
+        color: inherit;
+        font-size: 20px;
+        cursor: pointer;
+        padding: 0 3px;
+      }
+      #action-history {
+        margin: 12px 0;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 1px solid #b7d6c8;
+        background: #eaf7f0;
+        color: #143e2e;
+        display: none;
+      }
+      #action-history.error {
+        background: #fff0f0;
+        border-color: #e9b4b4;
+        color: #6d2020;
+      }
+      #action-history.pending {
+        background: #edf4fc;
+        border-color: #b5cbe0;
+        color: #243c59;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="headerinner">
+        <a class="brand" href="index.html">
+          <img alt="Logo des Pionniers de Magnée" src="assets/logo-pionniers.png" />
+          <span> Backyard de Magnée<small>Organisée par les Pionniers · 110M</small> </span>
+        </a>
+        <nav aria-label="Navigation principale">
+          <a href="index.html">Accueil</a>
+          <a href="parcours.html">Parcours</a>
+          <a href="infos.html">Infos pratiques</a>
+          <a href="reglement.html">Règlement</a>
+          <a href="classement.html">Classement</a>
+          <a class="btn" href="inscription.html">S’inscrire</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="admin">
+        <div class="eyebrow"> Espace organisateur </div>
+        <h2><small>CENTRE DE CONTRÔLE</small></h2>
+        <form class="panel" id="login">
+          <h3>Connexion sécurisée</h3>
+          <p class="small"
+            >Saisissez votre clé organisateur pour accéder aux données de la course.</p
+          >
+          <label>Clé d’accès organisateur</label>
+          <input id="key" required="" type="password" />
+          <button style="margin-top: 15px">Ouvrir le registre</button>
+        </form>
+        <div class="hidden" id="dashboard">
+          <div class="admin-welcome">
+            <h2>Vue d’ensemble</h2>
+          </div>
+          <div class="admin-top-actions adminbar">
+            <button onclick="refreshAdmin(this)">Actualiser</button
+            ><span id="last-refresh" class="small" role="status" aria-live="polite"></span>
+            <button onclick="csv()">Exporter le fichier CSV</button>
+            <button class="outline" onclick="location.reload()">Fermer l’espace</button>
+          </div>
+          <div aria-live="polite" id="action-history" role="status"> </div>
+          <div class="admin-layout">
+            <nav aria-label="Navigation organisateur" class="admin-sidebar">
+              <a href="#admin-overview">Vue d’ensemble</a>
+              <a href="#admin-registrations">Inscriptions</a>
+              <a href="#admin-food">Pains saucisse</a>
+              <a href="#admin-email">E-mails &amp; rappels</a>
+              <a href="#admin-site">Contenus du site</a>
+              <a href="#admin-settings">Paramètres &amp; GPX</a>
+              <a href="#admin-results">Résultats</a>
+              <a href="#admin-waitlist-section">Liste d’attente</a>
+              <a class="" href="#admin-history">Historique &amp; sauvegardes</a>
+            </nav>
+            <div class="admin-main">
+              <section class="admin-workspace" id="admin-overview">
+                <div class="admin-section-head">
+                  <div>
+                    <h3>Tableau de bord</h3>
+                  </div>
+                </div>
+                <div id="admin-alerts"> </div>
+                <div class="admin-summary" id="summary"> </div>
+                <div class="admin-kpis" id="admin-kpis"></div>
+              </section>
+
+              <section class="admin-workspace" id="admin-registrations">
+                <details>
+                  <summary>Inscriptions des coureurs</summary>
+                  <div class="admin-table scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Dossier</th>
+                          <th>Coureurs / équipe</th>
+                          <th>Contact</th>
+                          <th>Options / total</th>
+                          <th>Paiement</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="records"></tbody>
+                    </table>
+                  </div>
+                </details>
+              </section>
+
+              <section class="admin-workspace" id="admin-food">
+                <details>
+                  <summary>Pains saucisse</summary>
+
+                  <section class="panel admin-food-card" id="sausage-admin">
+                    <h3>Pains saucisse à prévoir</h3>
+
+                    <div class="notice" id="sausage-totals"> Chargement… </div>
+
+                    <h3>Commandes des supporters (sans inscription)</h3>
+
+                    <div class="scroll">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Référence</th>
+                            <th>Nom</th>
+                            <th>Contact</th>
+                            <th>Quantité</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody id="sausage-orders"></tbody>
+                      </table>
+                    </div>
+
+                    <p id="sausage-feedback" role="status"></p>
+                  </section>
+                </details>
+              </section>
+
+              <section class="admin-workspace" id="admin-email">
+                <details>
+                  <summary>Mails automatiques</summary>
+                  <p class="notice" id="mailstate"></p>
+                  <div class="notice">
+                    <b>Rappels aux inscriptions confirmées</b>
+                    <br />17 avril 2027 (J−14) et 30 avril 2027 (J−1), vers 10 h. Un
+                    mail à l’adresse de contact de chaque dossier.<br />
+                    <span id="reminderstate">
+                      Activation en attente de la connexion email et de la planification.
+                    </span>
+                  </div>
+                  <div class="row">
+                    <div>
+                      <label for="mailtype">Choisir le mail</label>
+                      <select id="mailtype" onchange="selectMailTemplate()">
+                        <optgroup label="Inscriptions et rappels">
+                          <option value="received"
+                            >Demande d’inscription reçue / place récupérée</option
+                          >
+                          <option value="confirmed">Inscription confirmée après paiement</option>
+                          <option value="j14">Rappel J−14 · 17 avril</option>
+                          <option value="j1">Rappel J−1 · 30 avril</option>
+                        </optgroup>
+                        <optgroup label="Liste d’attente et places libérées">
+                          <option value="waitlist_received"
+                            >Inscription sur la liste d’attente</option
+                          >
+                          <option value="waitlist_offer"
+                            >Place libérée — proposition valable 24 h</option
+                          >
+                        </optgroup>
+                        <optgroup label="Annulation et remboursement">
+                          <option value="cancelled">Annulation du dossier et remboursement</option>
+                        </optgroup>
+                        <optgroup label="Commandes de pains saucisse">
+                          <option value="supporter_received">Pains saucisse — demande reçue</option>
+                          <option value="supporter_confirmed"
+                            >Pains saucisse — commande confirmée</option
+                          >
+                        </optgroup>
+                      </select>
+                    </div>
+                  </div>
+                  <p class="notice" id="mail-template-help" role="status"></p
+                  ><label for="mailsubject">Objet</label>
+                  <input id="mailsubject" maxlength="250" />
+                  <label for="mailbody">Texte du mail</label>
+                  <textarea id="mailbody" maxlength="15000" rows="18"></textarea>
+                  <p class="small"
+                    >Variables : {{contact_nom}}, {{reference}}, {{format}}, {{coureurs}},
+                    {{montant}}, {{supplements}}, {{iban}}, {{beneficiaire}}, {{lien_parcours}},
+                    {{lien_reglement}}, {{lien_infos}}, {{contact_organisation}}. Pour les pains
+                    saucisse : {{quantite}}, {{prix_unitaire}}. Liste d’attente : {{nombre_places}},
+                    {{delai_heures}}, {{date_limite}}, {{lien_offre}}. Annulation :
+                    {{lien_annulation}}, {{date_limite_annulation}}, {{remboursement_info}}.</p
+                  >
+                  <div class="adminbar">
+                    <button onclick="saveMailTemplate()">Enregistrer ce modèle</button>
+                    <button class="outline" onclick="previewMail()"
+                      >Prévisualiser avec un exemple</button
+                    >
+                    <button class="outline" onclick="resetMailTemplate()"
+                      >Reprendre le modèle initial</button
+                    >
+                  </div>
+                  <div class="panel hidden" id="mailpreview">
+                    <strong id="mailpreviewsubject"></strong>
+                    <pre
+                      id="mailpreviewbody"
+                      style="white-space: pre-wrap; font: inherit; font-size: 13px"
+                    ></pre>
+                  </div>
+                  <p id="mailtemplatemsg" role="status"></p>
+                  <h3>Envois et rappels</h3>
+                  <div class="adminbar">
+                    <button class="outline" onclick="mailOperation('process-mail')"
+                      >Traiter les mails en attente</button
+                    >
+                    <button class="outline" onclick="mailOperation('schedule-mails')"
+                      >Activer les envois automatiques et rappels</button
+                    >
+                  </div>
+                  <p class="small"
+                    >La file est traitée périodiquement. Les rappels concernent seulement les
+                    dossiers payés dont la confirmation a été envoyée. Les dates sont le 17 et le 30
+                    avril 2027, à partir de 10 h.</p
+                  >
+                  <div class="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Dossier</th>
+                          <th>Mail</th>
+                          <th>État</th>
+                          <th>Date</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="maillogs"></tbody>
+                    </table>
+                  </div>
+                </details>
+              </section>
+
+              <section class="admin-workspace" id="admin-site">
+                <details>
+                  <summary>Contenus du site : règlement et infos pratiques</summary>
+                  <label for="contentpage">Page à modifier</label>
+                  <select id="contentpage" onchange="selectContentPage()">
+                    <option value="reglement">Règlement</option>
+                    <option value="infos">Informations pratiques</option>
+                  </select>
+                  <label for="contentbody">Texte de la page</label>
+                  <textarea id="contentbody" maxlength="30000" rows="20"></textarea>
+                  <p class="small"
+                    >Utilisez ## suivi d’un titre pour créer une rubrique. Le reste est du texte
+                    simple ; aucun code HTML n’est nécessaire.</p
+                  >
+                  <div class="adminbar">
+                    <button onclick="saveContentPage()">Enregistrer le contenu</button>
+                    <button class="outline" onclick="previewContent()">Prévisualiser</button>
+                  </div>
+                  <div class="panel hidden" id="contentpreview"></div>
+                  <p id="contentmsg" role="status"></p>
+                  <div class="content-history" id="page-history">
+                    <h3>Historique des contenus</h3>
+                    <p class="small"
+                      >Jusqu’à 12 versions précédentes sont conservées. Sélectionnez une version
+                      pour la prévisualiser avant restauration.</p
+                    >
+                    <button class="outline" onclick="loadContentHistory()" type="button"
+                      >Charger les versions précédentes</button
+                    >
+                    <select aria-label="Versions précédentes" id="content-history-select"></select>
+                    <div class="actionrow">
+                      <button class="outline" onclick="previewHistoricalContent()" type="button"
+                        >Prévisualiser cette version</button
+                      >
+                      <button onclick="restoreHistoricalContent()" type="button"
+                        >Restaurer la version sélectionnée</button
+                      >
+                    </div>
+                    <p id="history-feedback" role="status"></p>
+                  </div>
+                </details>
+              </section>
+
+              <section class="admin-workspace" id="admin-settings">
+                <details>
+                  <summary>Paramétrer la course et ouvrir les inscriptions</summary>
+                  <form class="panel" id="settings">
+                    <div class="row">
+                      <div>
+                        <label>Date et horaires</label>
+                        <input name="date" />
+                      </div>
+                      <div>
+                        <label>Lieu précis</label>
+                        <input name="location" />
+                      </div>
+                      <div>
+                        <label>Tarif solo (€)</label>
+                        <input min="0" name="soloPrice" readonly="" step="0.01" type="number" />
+                      </div>
+                      <div>
+                        <label>Tarif équipe</label>
+                        <p>20 € × effectif (2 à 6 coureurs), soit 40 à 120 €.</p>
+                      </div>
+                      <div>
+                        <label>IBAN de paiement</label>
+                        <input name="iban" />
+                      </div>
+                      <div>
+                        <label>Nom du bénéficiaire</label>
+                        <input name="beneficiary" />
+                      </div>
+                    </div>
+                    <label>Description du parcours</label>
+                    <textarea
+                      maxlength="6000"
+                      name="description"
+                      placeholder="Terrain, dénivelé, points de passage, consignes…"
+                      rows="6"
+                    ></textarea>
+                    <label>URL publique du site GitHub (sans slash final)</label>
+                    <input
+                      name="siteUrl"
+                      placeholder="https://votre-compte.github.io/votre-depot"
+                      type="url"
+                    />
+                    <label>Email de contact organisation</label>
+                    <input name="contact" type="email" />
+                    <label>
+                      <input name="open" type="checkbox" />Ouvrir les inscriptions (informations
+                      ci-dessus obligatoires)
+                    </label>
+                    <button>Enregistrer les paramètres</button>
+                  </form>
+                  <form class="panel" id="gpxform">
+                    <label>Fichier du parcours (.gpx, maximum 2 Mo)</label>
+                    <input accept=".gpx,application/gpx+xml" id="gpxfile" required="" type="file" />
+                    <button style="margin-top: 12px">Publier le GPX</button>
+                  </form>
+                </details>
+              </section>
+
+              <section class="admin-workspace" id="admin-results">
+                <details>
+                  <summary>Gérer et publier les résultats</summary>
+                  <div class="panel">
+                    <h3>1. exporter depuis le mac de course</h3>
+                    <p class="small"
+                      >Téléchargez l’outil d’export, placez-le dans le dossier du kit de badges à
+                      côté de cles.json, puis exécutez-le avec Python pendant que le serveur de
+                      course fonctionne. Il crée Resultats_Backyard_Magnee.json sans exporter les
+                      clés ni les identifiants NFC.</p
+                    >
+                    <a class="btn outline" download="" href="assets/exporter_resultats.py"
+                      >Télécharger l’outil d’export</a
+                    >
+                    <h3>2. importer et associer les dossiers</h3>
+                    <input
+                      accept=".json,application/json"
+                      aria-label="Résultats JSON du système de badges"
+                      id="resultsfile"
+                      type="file"
+                    />
+                    <button onclick="previewResultsImport()" style="margin-top: 15px"
+                      >Préparer l’import</button
+                    >
+                    <p class="small"
+                      >Les identités sont proposées uniquement si le nom correspond sans ambiguïté à
+                      un dossier payé. Vérifiez chaque association avant l’enregistrement.</p
+                    >
+                    <div class="scroll" id="importpreview"></div>
+                    <button
+                      class="hidden"
+                      id="importconfirm"
+                      onclick="commitResultsImport()"
+                      style="margin-top: 15px"
+                      >Enregistrer les résultats vérifiés</button
+                    >
+                    <p id="resultmsg" role="status"></p>
+                  </div>
+                  <form class="panel" id="publishresults">
+                    <label for="resultstatus">Visibilité des classements</label>
+                    <select id="resultstatus">
+                      <option value="draft">Brouillon — résultats masqués</option>
+                      <option value="final">Final — publier après la course</option>
+                    </select>
+                    <button style="margin-top: 15px">Appliquer la visibilité</button>
+                  </form>
+                </details>
+              </section>
+              <section class="admin-workspace" id="admin-waitlist-section"
+                ><details
+                  ><summary>Liste d’attente et attribution des places</summary>
+                  <div id="waitlist-pool" class="notice"></div
+                  ><p class="small"
+                    >Une proposition couvre tout l’effectif demandé. Sans confirmation dans les 24
+                    h, les places reviennent ici pour une nouvelle attribution. Aucun virement
+                    bancaire n’est exécuté par le site.</p
+                  >
+                  <div class="scroll"
+                    ><table
+                      ><thead
+                        ><tr
+                          ><th>Référence</th><th>Contact</th><th>Format</th><th>État</th
+                          ><th>Réponse avant</th><th>Attribution</th></tr
+                        ></thead
+                      ><tbody id="admin-waitlist"></tbody></table
+                  ></div> </details
+              ></section>
+              <section class="admin-workspace" id="admin-history">
+                <details>
+                  <summary>Historique et sauvegardes</summary>
+
+                  <div class="adminbar">
+                    <button class="outline" onclick="exportFullBackup()" type="button"
+                      >Télécharger la sauvegarde JSON</button
+                    >
+                  </div>
+
+                  <ul class="admin-history" id="admin-audit-list"></ul>
+                </details>
+              </section>
+            </div>
+          </div>
+        </div>
+        <p id="adminmsg" role="status"></p>
+      </section>
+    </main>
+    <footer>
+      <div class="footerinner">
+        <div class="footeridentity">
+          <img alt="Pionniers 110M" src="assets/logo-pionniers.png" />
+          <div>
+            <strong>Pionniers de Magnée</strong>
+            <small>1er mai 2027 · Locaux scouts de Magnée</small>
+          </div>
+        </div>
+        <div class="footerlinks">
+          <a href="mailto:pionnierdemagnee@gmail.com">Contacter l’organisation</a>
+          <a href="reglement.html">Règlement</a>
+          <a href="organisation.html">Espace organisateur</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const DEFAULT_PAGE_CONTENTS = {
+        "infos":
+          "## Supporters et convivialité\n\nVenez aussi encourager les coureurs\nLes supporters sont les bienvenus. Un bar est présent pendant tout l’événement. Des pains saucisse peuvent être ajoutés à l’inscription, pour les coureurs comme pour eux, à 4 € pièce.\n\n## Participation et sécurité\n\nParticipation et équipement\nAnnulation avec remboursement possible jusqu’au 24 avril 2027 à 10 h. Prévoyez une frontale et des vêtements visibles dans le noir.\n\n## Date\n\nSamedi 1er mai 2027\nCourse de 10 h à 22 h. Retrait des badges de 8 h 30 à 9 h 30. Départs libres sur la boucle.\n\n## Camp de base\n\nLocaux scouts de Magnée\nRue du Village 17, 4623 Magnée, Belgique. Les indications de parking et d’accès restent à préciser.\n\n## Inscription\n\n20 € par personne\nSolo : 20 €. Relais de 2 à 6 : de 40 à 120 €. Le ravitaillement en fin de boucle et une médaille par coureur sont compris. Le pain saucisse n’est pas compris ; il peut être ajouté à 4 € pièce.\n\n## Ce qui est compris et les options\n\nMédaille incluse · Pain saucisse en option 4 €\nUne médaille est comprise pour chaque coureur dans les 20 €, avec une médaille par membre de l’équipe. Le pain saucisse n’est pas compris dans l’inscription : il peut être ajouté à 4 € pièce, pour les coureurs comme pour les supporters.\n\n## Capacité\n\n250 coureurs au total\nUne équipe occupe autant de places que de coureurs inscrits (de 2 à 6). Les demandes en attente de paiement sont incluses dans cette jauge.\n\n## Contact\n\nPionniers de Magnée\npionnierdemagnee@gmail.com · Un contact par dossier pour les confirmations et rappels.\n\n## Quand mon inscription est-elle confirmée ?\n\nLa demande enregistre les coureurs et réserve les places. Après votre virement, l’organisation vérifie le paiement. Le mail de confirmation est envoyé après cette validation. Conservez la référence et les instructions affichées à la fin du formulaire.\n\n## Peut-on ajouter des pains saucisse ?\n\nOui. Le pain saucisse n’est pas compris dans l’inscription du coureur. Indiquez simplement le nombre total de pains saucisse souhaités, pour les coureurs et/ou vos supporters ; ils sont facturés 4 € pièce. Le total se met à jour avant l’enregistrement.\n\n## Comment fonctionne le relais ?\n\nL’équipe comprend de 2 à 6 coureurs nominatifs. Un ou plusieurs membres peuvent être en course ensemble, mais une boucle réalisée ensemble compte pour un seul tour d’équipe. Les départs sont libres entre 10 h et 22 h.\n\n## Comment les tours sont-ils validés ?\n\nLe dispositif prévu prévoit un contrôle par badge à mi-parcours et à l’arrivée de chaque boucle. Les passages sont vérifiés pour déterminer les boucles retenues au classement.\n\n## Quand recevrai-je les rappels ?\n\nDeux rappels sont prévus pour les inscriptions confirmées : le 17 avril 2027 et le 30 avril 2027. Pour les équipes, ils sont envoyés au contact renseigné dans le dossier.\n\n## Peut-on venir encourager les coureurs ?\n\nOui, les supporters sont les bienvenus pour encourager les coureurs. Un bar est présent pendant tout l’événement. Vous pouvez ajouter des pains saucisse lors de l’inscription, pour les coureurs comme pour vos supporters, à 4 € pièce. Les indications de stationnement seront précisées avant la course.\n\n## Où trouver les résultats ?\n\nAprès l’événement, la page Classement présentera séparément les solos et les équipes, avec les tours validés, la distance estimée et le meilleur tour. Pendant la course, le classement en direct est affiché uniquement sur un écran sur place. Les résultats définitifs seront publiés sur ce site par l’organisation après l’événement.\n\n## Que faire pour modifier ou annuler mon dossier ?\n\nL’inscription peut être annulée avec remboursement jusqu’au 24 avril 2027 à 10 h. Utilisez votre lien personnel reçu par mail ou contactez l’organisation. Pour toute autre question concernant votre dossier, contactez l’organisation en indiquant sa référence.",
+        "reglement":
+          "## Format et durée\n\nL’épreuve se déroule le 1er mai 2027 sur une durée de 12 heures. L’objectif est de réaliser le plus de boucles possible sur le parcours fourni. La course commence à 10 h et se termine à 22 h. Le retrait des badges est organisé de 8 h 30 à 9 h 30. Les départs sur la boucle sont libres.\n\n## Parcours et distance\n\nLa boucle mesure environ 4,1 km et comporte environ 100 m de dénivelé positif, d’après le GPX. La distance et le dénivelé cumulés affichés au classement sont des estimations calculées à partir de ces valeurs par tour.\n\n## Participation en relais\n\nLe format équipe comprend de 2 à 6 coureurs. Un ou plusieurs équipiers peuvent courir ensemble sur une même boucle, mais celle-ci compte pour un seul tour d’équipe. Les tours ne sont donc pas multipliés par le nombre de membres présents sur le parcours.\n\n## Contrôle des passages\n\nLe dispositif prévu comprend un badgeage à mi-parcours et à la fin de chaque boucle. Seules les boucles validées par l’organisation seront retenues au classement. En cas de passage manquant, signalez-le à l’organisation pour vérification. Pour être comptabilisée, la dernière boucle doit être terminée et badgée au point d’arrivée avant 22 h. Un badgeage à 22 h ou après ne valide pas la boucle, même si elle a été commencée avant la fin de la course.\n\n## Présentation du classement\n\nPendant l’événement, le classement en direct est affiché uniquement sur un écran sur place. Le classement définitif est publié sur ce site après l’événement, à partir des résultats vérifiés du système de badges. Les solos et les équipes disposent de tableaux distincts. Le classement est ordonné par nombre de boucles validées décroissant. À égalité de tours, le meilleur tour le plus rapide départage les coureurs ou équipes. Si le nombre de tours et le meilleur temps sont identiques, le rang est ex æquo. Un meilleur tour non renseigné est affiché après les temps connus à nombre de tours égal, dans l’attente de vérification.\n\n## Conditions d’inscription\n\nL’annulation et le remboursement du dossier sont possibles jusqu’au 24 avril 2027 à 10 h. Le remboursement est traité par l’organisation.\n\n## Inscription et règlement\n\nLe tarif est de 20 € par personne, avec ravitaillement en fin de boucle et une médaille par coureur inclus. Le pain saucisse n’est pas compris dans l’inscription. Une équipe de 2 à 6 coureurs règle de 40 à 120 € hors pains saucisse ajoutés, avec une médaille par coureur incluse. Des pains saucisse peuvent être ajoutés, pour les coureurs comme pour les supporters, à 4 € pièce. La confirmation intervient après réception et vérification du paiement.\n\n## Capacité et dossiers en attente\n\nLa limite est fixée à 250 personnes, solos et équipiers confondus. Une demande en attente réserve ses places jusqu’à sa confirmation ou son annulation par l’organisation. Une équipe ne peut être enregistrée que s’il reste suffisamment de places pour tous ses membres.\n\n## Visibilité et équipement\n\nPrévoyez une lampe frontale et des vêtements visibles dans l’obscurité.",
+      };
+      const MAIL_EXAMPLE = {
+        "contact_nom": "Scouts Magnée",
+        "reference": "BM-EXEMPLE",
+        "format": "Équipe de 4",
+        "coureurs": "Scouts Magnée, Lina Bauvir, Coline Henry, Guillaume Desmaré",
+        "montant": "88,00",
+        "supplements": "2",
+        "iban": "[IBAN à compléter]",
+        "beneficiaire": "Pionniers de Magnée",
+        "lien_parcours": "https://votre-compte.github.io/votre-depot/parcours.html",
+        "lien_reglement": "https://votre-compte.github.io/votre-depot/reglement.html",
+        "lien_infos": "https://votre-compte.github.io/votre-depot/infos.html",
+        "contact_organisation": "pionnierdemagnee@gmail.com",
+      };
+
+      let kind = "solo",
+        state = {},
+        key = "",
+        records = [];
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      function choose(k) {
+        if (!$("#runners")) return;
+        kind = k;
+        $("#solo").classList.toggle("active", k === "solo");
+        $("#team").classList.toggle("active", k === "team");
+        $("#teamfield").classList.toggle("hidden", k === "solo");
+        $("#teamname").required = k === "team";
+        $("#runners").innerHTML = Array.from(
+          { length: k === "solo" ? 1 : Number($("#teamsize")?.value || 2) },
+          (_, i) =>
+            '<div class="runner"><label>Coureur ' +
+            (i + 1) +
+            '</label><div class="row"><input placeholder="Prénom" aria-label="Prénom coureur ' +
+            (i + 1) +
+            '" required maxlength="60"><input placeholder="Nom" aria-label="Nom coureur ' +
+            (i + 1) +
+            '" required maxlength="60"></div><p class="small">Une médaille est incluse pour ce coureur. Pain saucisse en option ci-dessous, à 4 € pièce.</p></div>',
+        ).join("");
+        updateButton();
+        updateTotal();
+      }
+      function updateButton() {
+        if (!$("#submit")) return;
+        $("#submit").disabled =
+          !state.open ||
+          state.remaining < (kind === "solo" ? 1 : Number($("#teamsize")?.value || 2));
+      }
+      async function rawApi(path, body, method) {
+        if (!window.BACKYARD_CONFIG.apiUrl) {
+          if (path === "state")
+            return {
+              ...window.BACKYARD_CONFIG.defaults,
+              open: false,
+              remaining: 250,
+              hasGpx: true,
+            };
+          if (path === "results") return { status: "upcoming", rows: [] };
+          throw Error(
+            "Le service d’inscription n’est pas encore connecté. Renseignez apiUrl dans config.js après le déploiement Apps Script.",
+          );
+        }
+        let r = await fetch(window.BACKYARD_CONFIG.apiUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: path,
+            method: method || (body ? "POST" : "GET"),
+            key: key || "",
+            data: body || {},
+          }),
+        });
+        let d;
+        try {
+          d = await r.json();
+        } catch {
+          throw Error("Réponse du service illisible. Vérifiez le déploiement Apps Script.");
+        }
+        if (!r.ok || d.ok === false) throw Error(d.error || "Erreur du service");
+        return d;
+      }
+      const ACTION_LABELS = {
+        settings: "Paramètres de la course enregistrés.",
+        gpx: "Fichier GPX enregistré.",
+        templates: "Modèle d’e-mail enregistré.",
+        contents: "Contenu de la page enregistré.",
+        action: "Dossier mis à jour.",
+        "results-import": "Résultats importés.",
+        "results-status": "Visibilité des résultats enregistrée.",
+        "schedule-mails": "Planification des e-mails activée.",
+        "process-mail": "Traitement des e-mails demandé.",
+        "retry-mail": "E-mail remis en attente.",
+      };
+      let feedbackTimer;
+      function dismissFeedback() {
+        const box = document.getElementById("action-feedback");
+        if (box) box.classList.remove("show");
+        clearTimeout(feedbackTimer);
+      }
+      function showFeedback(message, type = "success") {
+        const box = document.getElementById("action-feedback"),
+          label = document.getElementById("action-feedback-text"),
+          history = document.getElementById("action-history");
+        if (!box || !label) return;
+        label.textContent = (type === "success" ? "✓ " : type === "error" ? "✕ " : "… ") + message;
+        box.className = "show " + type;
+        if (
+          history &&
+          document.getElementById("dashboard") &&
+          !document.getElementById("dashboard").classList.contains("hidden")
+        ) {
+          history.style.display = "block";
+          history.className = type;
+          history.textContent =
+            (type === "success" ? "✓ " : type === "error" ? "✕ " : "… ") + message;
+        }
+        clearTimeout(feedbackTimer);
+        if (type === "success") feedbackTimer = setTimeout(dismissFeedback, 6500);
+      }
+      async function api(path, body, method) {
+        const isAction = Object.prototype.hasOwnProperty.call(ACTION_LABELS, path);
+        if (isAction) showFeedback("Enregistrement en cours…", "pending");
+        try {
+          const result = await rawApi(path, body, method);
+          if (isAction) showFeedback(result.message || ACTION_LABELS[path], "success");
+          return result;
+        } catch (error) {
+          if (isAction || path === "admin")
+            showFeedback(error.message || "Une erreur est survenue.", "error");
+          throw error;
+        }
+      }
+      function gpxDownload(text) {
+        const link = $("#gpxlink");
+        if (!link) return;
+        let blob = new Blob([text], { type: "application/gpx+xml" });
+        link.href = URL.createObjectURL(blob);
+        link.download = "Backyard_Magnee_2027.gpx";
+      }
+      async function getGpx() {
+        if (window.BACKYARD_CONFIG.apiUrl) {
+          let d = await api("gpx");
+          if (d.gpx) {
+            gpxDownload(d.gpx);
+            return d.gpx;
+          }
+        }
+        let r = await fetch("assets/parcours.gpx");
+        if (!r.ok) throw Error("GPX indisponible");
+        return r.text();
+      }
+      function renderPlainContent(value) {
+        const e = (value) =>
+          String(value).replace(
+            /[&<>"']/g,
+            (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+          );
+        return value
+          .split(/\n\s*\n/)
+          .filter(Boolean)
+          .map((block) =>
+            block.startsWith("## ")
+              ? "<h2>" + e(block.slice(3)) + "</h2>"
+              : "<p>" + e(block).replace(/\n/g, "<br>") + "</p>",
+          )
+          .join("");
+      }
+      
+      function parseManagedSections(value) {
+        const text = String(value ?? "")
+          .replace(/^\uFEFF/, "")
+          .replace(/\r\n?/g, "\n")
+          .trim();
+      
+        const headings = [...text.matchAll(/^##[ \t]+(.+?)[ \t]*$/gm)];
+      
+        if (
+          !headings.length ||
+          text.slice(0, headings[0].index).trim()
+        ) {
+          throw new Error(
+            "Commencez chaque rubrique par ## suivi de son titre."
+          );
+        }
+      
+        return headings.map((heading, index) => ({
+          title: heading[1].trim(),
+          body: text.slice(
+            heading.index + heading[0].length,
+            index + 1 < headings.length
+              ? headings[index + 1].index
+              : text.length
+          ).trim()
+        }));
+      }
+      
+      function validateManagedContent(page, value, expected) {
+        const sections = parseManagedSections(value);
+      
+        if (sections.length !== expected) {
+          throw new Error(
+            "Conservez les " + expected + " rubriques de cette page : " +
+            sections.length + " détectée(s). Gardez les titres précédés de ##."
+          );
+        }
+      
+        if (sections.some(section => !section.title || !section.body)) {
+          throw new Error(
+            "Chaque rubrique doit contenir un titre et un texte."
+          );
+        }
+      
+        return sections;
+      }
+      
+      function renderManagedContent(doc, page, value) {
+        const root = doc.getElementById("managedContent");
+      
+        if (!root) {
+          throw new Error("La zone de contenu de la page est introuvable.");
+        }
+      
+        if (page === "reglement") {
+          const cards = [...root.querySelectorAll(".rule")];
+          const sections = validateManagedContent(page, value, cards.length);
+      
+          sections.forEach((section, index) => {
+            cards[index].querySelector("h3").textContent = section.title;
+      
+            const paragraph = cards[index].querySelector("p");
+            paragraph.textContent = section.body;
+            paragraph.style.whiteSpace = "pre-line";
+          });
+      
+        } else if (page === "infos") {
+          const cards = [...root.querySelectorAll(".fact")];
+      
+          const faqs = [...doc.querySelectorAll("main details")]
+            .filter(card => !root.contains(card));
+      
+          const sections = validateManagedContent(
+            page,
+            value,
+            cards.length + faqs.length
+          );
+      
+          cards.forEach((card, index) => {
+            const section = sections[index];
+            const lines = section.body.split("\n");
+            const label = card.querySelector(":scope > span");
+      
+            if (label) {
+              label.textContent = section.title;
+            }
+      
+            card.querySelector("strong").textContent =
+              lines.length > 1 ? lines.shift().trim() : section.title;
+      
+            const paragraph = card.querySelector("p");
+            paragraph.textContent = lines.join("\n").trim();
+            paragraph.style.whiteSpace = "pre-line";
+          });
+      
+          faqs.forEach((card, index) => {
+            const section = sections[cards.length + index];
+      
+            card.querySelector("summary").textContent = section.title;
+      
+            const paragraph = card.querySelector("p");
+            paragraph.textContent = section.body;
+            paragraph.style.whiteSpace = "pre-line";
+          });
+      
+        } else {
+          throw new Error("Page de contenu inconnue.");
+        }
+      }
+      
+      function updateManagedContent() {
+        const root = document.getElementById("managedContent");
+      
+        if (!root) return;
+      
+        const page = root.dataset.page;
+        const text = state.contents && state.contents[page];
+      
+        if (typeof text !== "string" || !text.trim()) return;
+      
+        try {
+          renderManagedContent(document, page, text);
+        } catch (error) {
+          console.warn("Contenu non appliqué : " + error.message);
+        }
+      }
+
+      function updateTotal() {
+        if (!$("#total")) return;
+        let total =
+          document.querySelectorAll(".runner").length * 20 + (Number($("#extras").value) || 0) * 4;
+        $("#total").textContent = "Total à payer : " + total + " €";
+      }
+      async function refresh() {
+        try {
+          state = await api("state");
+          updateManagedContent();
+          if ($("#available")) $("#available").textContent = state.remaining + " / 250";
+          if ($("#caplabel")) $("#caplabel").textContent = "Places disponibles";
+          if ($("#opening"))
+            $("#opening").textContent = state.open
+              ? "Inscriptions ouvertes"
+              : "Les inscriptions ne sont pas encore ouvertes.";
+          if ($("#when"))
+            $("#when").textContent =
+              state.date +
+              " · " +
+              state.location +
+              " · Course : 10 h–22 h · Retrait des badges : 8 h 30–9 h 30.";
+          if ($("#eventinfo")) $("#eventinfo").textContent = state.date + " · " + state.location;
+          if ($("#description") && state.description)
+            $("#description").textContent = state.description;
+          if ($("#gpxlink") && state.hasGpx) {
+            $("#gpxlink").classList.remove("hidden");
+            loadTrack();
+          }
+          updateButton();
+        } catch (e) {
+          if ($("#opening"))
+            $("#opening").textContent = "Les inscriptions sont momentanément indisponibles.";
+        }
+      }
+      async function loadTrack() {
+        try {
+          let xml = new DOMParser().parseFromString(await getGpx(), "application/xml");
+          let pts = [
+            ...xml.getElementsByTagNameNS("*", "trkpt"),
+            ...xml.getElementsByTagNameNS("*", "rtept"),
+          ]
+            .map((n) => [Number(n.getAttribute("lon")), Number(n.getAttribute("lat"))])
+            .filter((p) => p.every(Number.isFinite));
+          if (pts.length < 2) {
+            $("#gpxstatus").textContent =
+              "GPX disponible au téléchargement. Aucun tracé affichable.";
+            return;
+          }
+          let xs = pts.map((p) => p[0]),
+            ys = pts.map((p) => p[1]),
+            x0 = Math.min(...xs),
+            x1 = Math.max(...xs),
+            y0 = Math.min(...ys),
+            y1 = Math.max(...ys),
+            c = Math.cos((((y0 + y1) / 2) * Math.PI) / 180),
+            scale = Math.min(560 / ((x1 - x0) * c || 1), 290 / (y1 - y0 || 1));
+          $("#track").setAttribute(
+            "points",
+            pts
+              .map((p) =>
+                [
+                  300 + (p[0] - (x0 + x1) / 2) * c * scale,
+                  165 - (p[1] - (y0 + y1) / 2) * scale,
+                ].join(","),
+              )
+              .join(" "),
+          );
+          $("#map").classList.remove("hidden");
+          $("#gpxstatus").textContent = "Parcours officiel · GPX téléchargeable";
+        } catch (e) {
+          $("#gpxstatus").textContent =
+            "Le tracé ne peut pas être affiché. Le fichier reste téléchargeable.";
+        }
+      }
+      choose("solo");
+      refresh();
+      if ($("#form"))
+        $("#form").onsubmit = async (e) => {
+          e.preventDefault();
+          $("#submit").disabled = true;
+          try {
+            let runners = [...document.querySelectorAll(".runner")].map((r) => ({
+              first: r.querySelectorAll("input")[0].value,
+              last: r.querySelectorAll("input")[1].value,
+            }));
+            let d = await api("register", {
+              kind,
+              team: $("#teamname").value,
+              email: $("#email").value,
+              phone: $("#phone").value,
+              extraSausages: Number($("#extras").value),
+              runners,
+            });
+            $("#result").innerHTML =
+              '<div class="success"><b>Demande reçue · ' +
+              esc(d.id) +
+              "</b><p>Votre place est réservée en attente de paiement. Un mail de demande reçue est placé dans la file d’envoi.</p><p>Virement : " +
+              esc(d.amount) +
+              " €<br>IBAN : " +
+              esc(d.iban) +
+              "<br>Bénéficiaire : " +
+              esc(d.beneficiary) +
+              "<br>Communication : <b>" +
+              esc(d.id) +
+              "</b></p><p>Conservez ces informations. Vous recevrez le mail de confirmation après vérification du paiement.</p></div>";
+            $("#form").reset();
+            updateTotal();
+            await refresh();
+          } catch (e) {
+            $("#result").textContent = e.message;
+            await refresh();
+          }
+        };
+      if ($("#login"))
+        $("#login").onsubmit = async (e) => {
+          e.preventDefault();
+          key = $("#key").value;
+          try {
+            await loadAdmin();
+            $("#login").classList.add("hidden");
+            $("#dashboard").classList.remove("hidden");
+            showFeedback("Connexion organisateur réussie.", "success");
+          } catch (e) {
+            $("#adminmsg").textContent = e.message;
+          }
+        };
+      async function loadAdmin() {
+        let d = await api("admin");
+        if ($("#resultstatus")) {
+          $("#resultstatus").value = d.settings.resultsStatus || "draft";
+        }
+        records = d.records;
+        renderSausageAdmin(d);
+        emailTemplates = { ...d.templates };
+        initialEmailTemplates = JSON.parse(JSON.stringify(d.templateDefaults || d.templates));
+        if ($("#restore-mail-backup")) $("#restore-mail-backup").disabled = !d.hasTemplateBackup;
+        pageContents = { ...DEFAULT_PAGE_CONTENTS, ...d.contents };
+        selectMailTemplate();
+        selectContentPage();
+        if ($("#maillogs"))
+          $("#maillogs").innerHTML = (d.logs || [])
+            .map(
+              (l) =>
+                "<tr><td>" +
+                esc(l.registration_id) +
+                "</td><td>" +
+                esc(l.type) +
+                "</td><td>" +
+                esc(l.status) +
+                "</td><td>" +
+                esc(l.sent_at || "—") +
+                "</td><td>" +
+                (["failed", "unknown"].includes(l.status)
+                  ? "<button onclick=\"retryMail('" + esc(l.id) + "')\">Réessayer</button>"
+                  : "") +
+                "</td></tr>",
+            )
+            .join("");
+        if ($("#resultid")) {
+          $("#resultid").innerHTML =
+            '<option value="">Choisir un dossier</option>' +
+            records
+              .filter((r) => r.status === "paid")
+              .map(
+                (r) =>
+                  '<option value="' +
+                  esc(r.id) +
+                  '">' +
+                  esc(r.team || r.runners.map((n) => n.first + " " + n.last).join(", ")) +
+                  " — " +
+                  esc(r.id) +
+                  "</option>",
+              )
+              .join("");
+          $("#resultstatus").value = d.settings.resultsStatus || "draft";
+        }
+        $("#summary").textContent =
+          d.occupied +
+          " places réservées / 250 · " +
+          records.filter((r) => r.status === "paid").length +
+          " dossiers payés";
+        $("#reminderstate").textContent = d.remindersScheduled
+          ? "Planification active."
+          : "Planification non activée : connexion email et vérification requises.";
+        $("#mailstate").textContent = d.emailReady
+          ? "Service email configuré. Validez le paiement uniquement après vérification bancaire."
+          : "Envoi iCloud à connecter. Expéditeur prévu : Pionniers de Magnée <pionnierdemagnee@gmail.com>. Les mails restent en attente tant que la connexion d’envoi n’est pas finalisée.";
+        for (let [k, v] of Object.entries(d.settings)) {
+          let el = $("#settings").elements[k];
+          if (el) el.type === "checkbox" ? (el.checked = v) : (el.value = v);
+        }
+        $("#records").innerHTML = records
+          .map(
+            (r) =>
+              "<tr><td><b>" +
+              esc(r.id) +
+              "</b><br>" +
+              esc(r.created.slice(0, 10)) +
+              "</td><td>" +
+              esc(r.team || "Individuel") +
+              "<br>" +
+              r.runners.map((n) => esc(n.first + " " + n.last)).join("<br>") +
+              "</td><td>" +
+              esc(r.email) +
+              "<br>" +
+              esc(r.phone) +
+              "</td><td>" +
+              r.runners
+                .map((n) => esc(n.first) + " : médaille incluse")
+                .join("<br>") +
+              "<br>Pains saucisse ajoutés : " +
+              esc(r.extra_sausages || 0) +
+              "<br><b>" +
+              esc(r.amount == null ? "—" : r.amount + " €") +
+              "</b></td><td>" +
+              esc(
+                r.status === "paid"
+                  ? "Payé · vérifié"
+                  : r.status === "cancelled"
+                    ? "Annulé"
+                    : "En attente",
+              ) +
+              "<br>Email : " +
+              esc(r.mail) +
+              "</td><td>" +
+              (r.status === "pending"
+                ? "<button onclick=\"action('" +
+                  r.id +
+                  "','confirm')\">Paiement vérifié → confirmer</button><button class=\"outline\" onclick=\"action('" +
+                  r.id +
+                  "','cancel')\">Annuler</button>"
+                : "") +
+              (r.status === "paid" && r.mail !== "sent"
+                ? "<button onclick=\"action('" + r.id + "','confirm')\">Réessayer l’email</button>"
+                : "") +
+              "</td></tr>",
+          )
+          .join("");
+        return d;
+      }
+      async function action(id, operation) {
+        const record = records.find((r) => r.id === id);
+        const retry = operation === "confirm" && record?.status === "paid";
+        const question = retry
+          ? "Vérifiez les messages envoyés dans Gmail : si ce mail est déjà présent, ne le relancez pas. Confirmez-vous la relance ?"
+          : operation === "confirm"
+            ? "Confirmer que le paiement a bien été reçu et vérifié ?"
+            : "Annuler ce dossier ? Les places seront réservées à la liste d’attente. Si le paiement est validé, un remboursement sera à effectuer.";
+        if (!confirm(question)) return;
+        try {
+          const result = await api("action", { id, action: operation });
+          $("#adminmsg").textContent = result.message;
+          await loadAdmin();
+        } catch (error) {
+          $("#adminmsg").textContent = error.message;
+        }
+      }
+
+      if ($("#settings"))
+        $("#settings").onsubmit = async (e) => {
+          e.preventDefault();
+          let f = new FormData(e.target),
+            s = Object.fromEntries(f);
+          s.open = f.has("open");
+          try {
+            await api("settings", s);
+            $("#adminmsg").textContent = "Paramètres enregistrés";
+            await loadAdmin();
+          } catch (e) {
+            $("#adminmsg").textContent = e.message;
+          }
+        };
+      function csv() {
+        const rows = [
+          [
+            "Dossier",
+            "Date",
+            "Format",
+            "Équipe",
+            "Prénom",
+            "Nom",
+            "Email contact",
+            "Téléphone",
+            "Pains saucisse ajoutés (dossier, une seule fois)",
+            "Médaille incluse (coureur)",
+            "Montant dossier (€, une seule fois)",
+            "Statut paiement",
+            "Email confirmation",
+            "Remboursement dossier (€, une seule fois)",
+            "État remboursement",
+          ],
+        ];
+        records.forEach((record) =>
+          record.runners.forEach((runner, index) => {
+            rows.push([
+              record.id,
+              record.created,
+              record.kind,
+              record.team,
+              runner.first,
+              runner.last,
+              record.email, record.phone, index === 0 ? record.extra_sausages || 0 : "", 1,
+              index === 0 ? record.amount : "",
+              record.status,
+              record.mail,
+              index === 0 ? record.refund_amount || 0 : "",
+              record.refund_status || "not_due",
+            ]);
+          }),
+        );
+        const text =
+          "\ufeff" +
+          rows
+            .map((row) =>
+              row
+                .map(
+                  (value) =>
+                    '"' +
+                    String(value ?? "")
+                      .replace(/^[=+@-]/, "'$&")
+                      .replace(/"/g, '""') +
+                    '"',
+                )
+                .join(";"),
+            )
+            .join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+        link.download = "Backyard_Magnee_inscriptions.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+
+      if ($("#gpxform"))
+        $("#gpxform").onsubmit = async (e) => {
+          e.preventDefault();
+          let f = $("#gpxfile").files[0];
+          if (!f) return;
+          try {
+            let gpx = await f.text();
+            await api("gpx", { gpx });
+            $("#adminmsg").textContent = "GPX publié sur la page Parcours.";
+          } catch (e) {
+            $("#adminmsg").textContent = e.message;
+          }
+        };
+
+      let rankData = { rows: [], status: "draft" },
+        rankCategory = "solo";
+      const timeFormat = (s) => {
+        if (s == null) return "—";
+        let m = Math.round(s * 1000);
+        return (
+          Math.floor(m / 60000) +
+          ":" +
+          String(Math.floor((m % 60000) / 1000)).padStart(2, "0") +
+          (m % 1000 ? "," + String(m % 1000).padStart(3, "0") : "")
+        );
+      };
+      async function loadRanking() {
+        if (!$("#rankrows")) return;
+        try {
+          rankData = await api("results");
+          if ($("#rankingWaiting")) {
+            let ready = rankData.status === "final" && rankData.rows.length > 0;
+            $("#rankingWaiting").classList.toggle("hidden", ready);
+            $("#rankingContent").classList.toggle("hidden", !ready);
+            if (!ready) {
+              if (rankData.status === "draft") {
+                $("#waitingstatus").textContent = "Résultats en cours de validation";
+                $("#waitingtitle").textContent = "Résultats en cours de vérification";
+                $("#waitingtext").textContent =
+                  "La course est terminée. L’organisation vérifie les résultats avant de publier le classement définitif.";
+              }
+              return;
+            }
+            $("#rankingtitle").textContent = "Classement officiel";
+            $("#rankingintro").textContent =
+              "Retrouvez les résultats définitifs des individuels et des équipes de la Backyard de Magnée du 1er mai 2027.";
+          }
+          $("#rankingstatus").textContent =
+            rankData.status === "final" ? "Classement final" : "En attente de publication";
+          $("#rankingtime").textContent = rankData.rows.length
+            ? "Consulté le " + new Date().toLocaleString("fr-BE")
+            : "Aucun résultat publié pour le moment.";
+          let rows = rankData.rows,
+            total = rows.reduce((a, r) => a + r.laps, 0);
+          $("#statloops").textContent = rows.length ? total : "—";
+          $("#statkm").textContent = rows.length
+            ? (total * 4.1).toLocaleString("fr-BE", { maximumFractionDigits: 1 }) + " km"
+            : "—";
+          $("#statsolo").textContent = rows.length
+            ? rows.filter((r) => r.kind === "solo").length
+            : "—";
+          $("#statteam").textContent = rows.length
+            ? rows.filter((r) => r.kind === "team").length
+            : "—";
+          for (let c of ["solo", "team"]) {
+            let best = rows
+              .filter((r) => r.kind === c && r.best_seconds != null)
+              .sort((a, b) => a.best_seconds - b.best_seconds);
+            $("#" + c + "record").textContent = best.length
+              ? timeFormat(best[0].best_seconds)
+              : "—";
+            $("#" + c + "recordname").textContent = best.length
+              ? best
+                  .filter((r) => r.best_seconds === best[0].best_seconds)
+                  .map((r) => r.name)
+                  .join(" · ")
+              : "En attente de résultat";
+          }
+          renderRanking();
+        } catch (e) {
+          if ($("#waitingstatus"))
+            $("#waitingstatus").textContent = "Vérification momentanément indisponible";
+          $("#rankingtime").textContent =
+            "Chargement indisponible. Utilisez Actualiser pour réessayer.";
+        }
+      }
+      function setCategory(c) {
+        rankCategory = c;
+        $("#rankSolo").classList.toggle("active", c === "solo");
+        $("#rankTeam").classList.toggle("active", c === "team");
+        renderRanking();
+      }
+      function renderRanking() {
+        let q = $("#ranksearch").value.toLocaleLowerCase("fr"),
+          all = rankData.rows
+            .filter((r) => r.kind === rankCategory)
+            .sort(
+              (a, b) =>
+                b.laps - a.laps ||
+                (a.best_seconds ?? Infinity) - (b.best_seconds ?? Infinity) ||
+                a.name.localeCompare(b.name, "fr"),
+            );
+        let last = null,
+          rank = 0;
+        all = all.map((r, i) => {
+          let score = r.laps + ":" + (r.best_seconds ?? "missing");
+          if (score !== last) rank = i + 1;
+          last = score;
+          return { ...r, rank };
+        });
+        let rows = all.filter((r) => r.name.toLocaleLowerCase("fr").includes(q));
+        $("#rankrows").innerHTML = rows
+          .map(
+            (r) =>
+              "<tr" +
+              (r.rank === 1 ? ' class="leader"' : "") +
+              "><td>" +
+              r.rank +
+              (all.filter((x) => x.laps === r.laps && x.best_seconds === r.best_seconds).length > 1
+                ? " ex æquo"
+                : "") +
+              "</td><td><b>" +
+              esc(r.name) +
+              "</b></td><td>" +
+              r.laps +
+              "</td><td>" +
+              (r.laps * 4.1).toLocaleString("fr-BE", { maximumFractionDigits: 1 }) +
+              " km</td><td>" +
+              (r.laps * 100).toLocaleString("fr-BE") +
+              " m</td><td>" +
+              timeFormat(r.best_seconds) +
+              "</td></tr>",
+          )
+          .join("");
+        $("#ranktable").style.display = rows.length ? "block" : "none";
+        $("#rankempty").classList.toggle("hidden", rows.length > 0);
+        if (!rows.length && rankData.rows.length)
+          $("#rankempty").innerHTML =
+            "<h3>Aucun résultat dans cette sélection</h3><p>Changez de catégorie ou de recherche.</p>";
+        $("#rankingexport").disabled = !all.length;
+      }
+      function exportRanking() {
+        let rows = [
+          ["Format", "Nom", "Boucles", "Distance estimée (km)", "D+ estimé (m)", "Meilleur tour"],
+        ];
+        rankData.rows
+          .filter((r) => r.kind === rankCategory)
+          .sort(
+            (a, b) =>
+              b.laps - a.laps ||
+              (a.best_seconds ?? Infinity) - (b.best_seconds ?? Infinity) ||
+              a.name.localeCompare(b.name, "fr"),
+          )
+          .forEach((r) =>
+            rows.push([
+              r.kind,
+              r.name,
+              r.laps,
+              (r.laps * 4.1).toFixed(1),
+              r.laps * 100,
+              timeFormat(r.best_seconds),
+            ]),
+          );
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob(
+            [
+              "\ufeff" +
+                rows
+                  .map((r) =>
+                    r
+                      .map(
+                        (v) =>
+                          '"' +
+                          String(v)
+                            .replace(/^[=+@-]/, "'$&")
+                            .replace(/"/g, '""') +
+                          '"',
+                      )
+                      .join(";"),
+                  )
+                  .join("\r\n"),
+            ],
+            { type: "text/csv;charset=utf-8" },
+          ),
+        );
+        a.download = "Classement_Backyard_Magnee_" + rankCategory + ".csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      if ($("#rankrows")) loadRanking();
+      if ($("#resultform"))
+        $("#resultform").onsubmit = async (e) => {
+          e.preventDefault();
+          let t = $("#resultbest").value,
+            secs = t ? t.split(":").reduce((a, b) => a * 60 + Number(b), 0) : null;
+          try {
+            await api("results", {
+              id: $("#resultid").value,
+              laps: Number($("#resultlaps").value),
+              points: null,
+              best_seconds: secs,
+            });
+            $("#resultmsg").textContent = "Résultats enregistrés.";
+          } catch (e) {
+            $("#resultmsg").textContent = e.message;
+          }
+        };
+      if ($("#publishresults"))
+        $("#publishresults").onsubmit = async (e) => {
+          e.preventDefault();
+          try {
+            await api("results-status", { status: $("#resultstatus").value });
+            $("#adminmsg").textContent = "Visibilité du classement mise à jour.";
+          } catch (e) {
+            $("#adminmsg").textContent = e.message;
+          }
+        };
+
+      let preparedImport = [];
+      async function previewResultsImport() {
+        try {
+          let file = $("#resultsfile").files[0];
+          if (!file) throw Error("Choisissez le fichier JSON des résultats.");
+          if (file.size > 2000000) throw Error("Fichier trop volumineux.");
+          let data = JSON.parse(await file.text()),
+            rows = Array.isArray(data.teams)
+              ? data.teams
+              : Array.isArray(data.results)
+                ? data.results
+                : null;
+          if (!rows || !rows.length || rows.length > 250)
+            throw Error("Le fichier doit contenir entre 1 et 250 résultats.");
+          const norm = (s) =>
+            String(s ?? "")
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .toLowerCase()
+              .replace(/\s+/g, " ")
+              .trim();
+          let paid = records.filter((r) => r.status === "paid");
+          preparedImport = rows.map((r, i) => {
+            if (
+              !Number.isInteger(r.laps) ||
+              r.laps < 0 ||
+              r.laps > 500 ||
+              Number(r.pending || 0) > 0
+            )
+              throw Error(
+                "Résultat à vérifier pour " +
+                  String(r.name || "ligne " + (i + 1)) +
+                  ". Résolvez les passages en attente dans le kit.",
+              );
+            let best = r.best ?? r.best_seconds ?? null;
+            if (
+              r.laps > 0 &&
+              !(typeof best === "number" && Number.isFinite(best) && best > 0 && best <= 43200)
+            )
+              throw Error("Meilleur tour manquant ou invalide pour " + r.name);
+            let matches = paid.filter(
+              (p) =>
+                norm(p.team || p.runners.map((n) => n.first + " " + n.last).join(", ")) ===
+                norm(r.name),
+            );
+            return {
+              name: String(r.name || ""),
+              laps: r.laps,
+              best_seconds: r.laps ? best : null,
+              id: matches.length === 1 ? matches[0].id : "",
+            };
+          });
+          $("#importpreview").innerHTML =
+            "<table><thead><tr><th>Nom dans le kit</th><th>Tours</th><th>Meilleur tour</th><th>Dossier d’inscription payé</th></tr></thead><tbody>" +
+            preparedImport
+              .map(
+                (r, i) =>
+                  "<tr><td>" +
+                  esc(r.name) +
+                  "</td><td>" +
+                  r.laps +
+                  "</td><td>" +
+                  timeFormat(r.best_seconds) +
+                  '</td><td><select aria-label="Dossier pour ' +
+                  esc(r.name) +
+                  '" id="match' +
+                  i +
+                  '"><option value="">Choisir le dossier correspondant</option>' +
+                  paid
+                    .map(
+                      (p) =>
+                        '<option value="' +
+                        esc(p.id) +
+                        '"' +
+                        (p.id === r.id ? " selected" : "") +
+                        ">" +
+                        esc(p.team || p.runners.map((n) => n.first + " " + n.last).join(", ")) +
+                        " · " +
+                        esc(p.id) +
+                        "</option>",
+                    )
+                    .join("") +
+                  "</select></td></tr>",
+              )
+              .join("") +
+            "</tbody></table>";
+          $("#importconfirm").classList.remove("hidden");
+          $("#resultmsg").textContent =
+            "Vérifiez les associations et complétez celles qui sont manquantes.";
+        } catch (e) {
+          preparedImport = [];
+          $("#importconfirm").classList.add("hidden");
+          $("#resultmsg").textContent = e.message;
+        }
+      }
+      async function commitResultsImport() {
+        try {
+          let rows = preparedImport.map((r, i) => ({
+            id: $("#match" + i).value,
+            laps: r.laps,
+            best_seconds: r.best_seconds,
+          }));
+          if (
+            !rows.length ||
+            rows.some((r) => !r.id) ||
+            new Set(rows.map((r) => r.id)).size !== rows.length
+          )
+            throw Error("Associez chaque résultat à un dossier distinct avant l’import.");
+          let d = await api("results-import", { rows });
+          $("#resultmsg").textContent =
+            d.count +
+            " résultats enregistrés en brouillon. Ils ne seront visibles qu’après publication finale à la fin de la course.";
+          $("#importconfirm").classList.add("hidden");
+        } catch (e) {
+          $("#resultmsg").textContent = e.message;
+        }
+      }
+
+      let emailTemplates = {},
+        initialEmailTemplates = {},
+        pageContents = { ...DEFAULT_PAGE_CONTENTS };
+      function fillVariables(text, data) {
+        return text.replace(/{{([a-z_]+)}}/g, (m, k) => data[k] ?? m);
+      }
+      function selectMailTemplate() {
+        if (!$("#mailtype")) return;
+        const type = $("#mailtype").value;
+        const explanations = {
+          received:
+            "Envoyé après une demande d’inscription, y compris après l’acceptation d’une place proposée depuis la liste d’attente. Ce mail donne les instructions de paiement ; il ne confirme pas encore l’inscription.",
+          confirmed:
+            "Envoyé après votre validation du paiement, pour une inscription publique ou une place récupérée depuis la liste d’attente.",
+          j14: "Rappel prévu le 17 avril 2027 pour les inscriptions payées dont la confirmation a été envoyée.",
+          j1: "Rappel prévu le 30 avril 2027 pour les inscriptions payées dont la confirmation a été envoyée.",
+          waitlist_received:
+            "Accusé de réception de la demande de liste d’attente. Il précise que la personne sera contactée si des places peuvent être proposées et disposera alors d’environ 24 h pour répondre.",
+          waitlist_offer:
+            "Envoyé lorsque vous attribuez des places à une demande depuis la gestion de la liste d’attente. Le lien personnel permet de compléter l’inscription avant l’échéance indiquée. Conservez {{lien_offre}} et {{date_limite}} dans le texte.",
+          cancelled:
+            "Envoyé après l’annulation du dossier. {{remboursement_info}} précise si un remboursement est à effectuer ou déjà marqué effectué.",
+          supporter_received:
+            "Envoyé après une commande de pains saucisse indépendante. Il récapitule la quantité, le montant et les instructions de virement.",
+          supporter_confirmed:
+            "Envoyé après votre validation du paiement de la commande de pains saucisse.",
+        };
+        $("#mail-template-help").textContent = explanations[type] || "";
+        let t = emailTemplates[type];
+        if (!t) {
+          $("#mailtemplatemsg").textContent =
+            "Actualisez le déploiement Apps Script puis reconnectez-vous pour charger ce modèle.";
+          return;
+        }
+        $("#mailtemplatemsg").textContent = "";
+        $("#mailsubject").value = t.subject;
+        $("#mailbody").value = t.body;
+        $("#mailpreview").classList.add("hidden");
+      }
+      function resetMailTemplate() {
+        let type = $("#mailtype").value;
+        if (!initialEmailTemplates[type]) return;
+        emailTemplates[type] = { ...initialEmailTemplates[type] };
+        selectMailTemplate();
+        $("#mailtemplatemsg").textContent =
+          "Modèle de référence à jour chargé. Enregistrez pour le conserver.";
+      }
+      async function updateAllMailTemplates(button) {
+        if (
+          !confirm(
+            "Remplacer les neuf modèles par les textes à jour ? Les textes actuels seront sauvegardés. Aucun mail ne sera envoyé.",
+          )
+        )
+          return;
+        button.disabled = true;
+        try {
+          const response = await api("templates-refresh", { confirmed: true });
+          await loadAdmin();
+          $("#mailtemplatemsg").textContent = response.message;
+          showFeedback(response.message, "success");
+        } catch (error) {
+          $("#mailtemplatemsg").textContent = error.message;
+          showFeedback(error.message, "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function restoreMailTemplates(button) {
+        if (
+          !confirm(
+            "Restaurer les textes de la dernière sauvegarde ? Les textes actuels seront conservés en sauvegarde. Aucun mail ne sera envoyé.",
+          )
+        )
+          return;
+        button.disabled = true;
+        try {
+          const response = await api("templates-restore", {});
+          await loadAdmin();
+          $("#mailtemplatemsg").textContent = response.message;
+          showFeedback(response.message, "success");
+        } catch (error) {
+          $("#mailtemplatemsg").textContent = error.message;
+          showFeedback(error.message, "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+      async function saveMailTemplate() {
+        try {
+          let type = $("#mailtype").value,
+            t = { subject: $("#mailsubject").value.trim(), body: $("#mailbody").value.trim() };
+          if (!t.subject || !t.body) throw Error("Complétez l’objet et le texte.");
+          await api("templates", { type, ...t });
+          emailTemplates[type] = { ...emailTemplates[type], ...t };
+          $("#mailtemplatemsg").textContent = "Modèle enregistré pour les prochains envois.";
+        } catch (e) {
+          $("#mailtemplatemsg").textContent = e.message;
+        }
+      }
+      function previewMail() {
+        const supporter = $("#mailtype").value.startsWith("supporter_");
+        const type = $("#mailtype").value;
+        const example = supporter
+          ? {
+              ...MAIL_EXAMPLE,
+              reference: "PS-EXEMPLE",
+              format: "Commande de pains saucisse",
+              coureurs: "",
+              montant: "12,00",
+              quantite: "3",
+              prix_unitaire: "4,00",
+            }
+          : type.startsWith("waitlist_")
+            ? {
+                ...MAIL_EXAMPLE,
+                reference: "LA-EXEMPLE",
+                format: "Équipe de 4",
+                nombre_places: "4",
+                delai_heures: "24",
+                date_limite: "20/11/2026 à 10:00",
+                lien_offre: "https://exemple.invalid/reservation.html#offre=EXEMPLE",
+              }
+            : {
+                ...MAIL_EXAMPLE,
+                lien_annulation: "https://exemple.invalid/reservation.html#annuler=EXEMPLE",
+                date_limite_annulation: "24 avril 2027 à 10 h",
+                remboursement_info: "Un remboursement de 88,00 € sera traité par l’organisation.",
+              };
+        $("#mailpreviewsubject").textContent = fillVariables($("#mailsubject").value, example);
+        $("#mailpreviewbody").textContent = fillVariables($("#mailbody").value, example);
+        $("#mailpreview").classList.remove("hidden");
+        showFeedback("Prévisualisation affichée (aucun e-mail envoyé).", "success");
+      }
+      async function mailOperation(action) {
+        try {
+          let d = await api(action, {});
+          $("#adminmsg").textContent = d.message;
+          await loadAdmin();
+        } catch (e) {
+          $("#adminmsg").textContent = e.message;
+        }
+      }
+      async function retryMail(id) {
+        if (
+          !confirm(
+            "Vérifiez d’abord le journal du service d’envoi pour éviter un double mail. Remettre ce mail dans la file ?",
+          )
+        )
+          return;
+        try {
+          let d = await api("retry-mail", { id });
+          $("#adminmsg").textContent = d.message;
+          await loadAdmin();
+        } catch (e) {
+          $("#adminmsg").textContent = e.message;
+        }
+      }
+      function selectContentPage() {
+        if ($("#contentbody"))
+          $("#contentbody").value = pageContents[$("#contentpage").value] || "";
+      }
+      async function saveContentPage() {
+        const page = document.getElementById("contentpage").value;
+        const text = document.getElementById("contentbody").value;
+        const message = document.getElementById("contentmsg");
+      
+        try {
+          const expected = parseManagedSections(
+            DEFAULT_PAGE_CONTENTS[page]
+          ).length;
+      
+          validateManagedContent(page, text, expected);
+      
+          await api("contents", { page, text });
+      
+          pageContents[page] = text;
+      
+          message.textContent =
+            "Contenu enregistré. Rechargez la page publique pour voir la mise à jour.";
+      
+          return true;
+      
+        } catch (error) {
+          message.textContent =
+            "Contenu non enregistré : " + error.message;
+      
+          return false;
+        }
+      }
+      function previewContent() {
+        $("#contentpreview").innerHTML = renderPlainContent($("#contentbody").value);
+        $("#contentpreview").classList.remove("hidden");
+        showFeedback("Prévisualisation affichée (pas encore publiée).", "success");
+      }
+    </script>
+    <div aria-live="polite" id="action-feedback" role="status">
+      <button aria-label="Fermer la notification" onclick="dismissFeedback()" type="button"
+        >×</button
+      >
+      <span id="action-feedback-text"></span>
+    </div>
+    <script>
+      function renderSausageAdmin(d) {
+        const t = d.sausageTotals || {};
+        const tot = document.getElementById("sausage-totals");
+        const tbody = document.getElementById("sausage-orders");
+
+        if (!tot || !tbody) return;
+
+        const quantite = (valeur) => {
+          const nombre = Number(valeur);
+          return Number.isFinite(nombre) ? Math.max(0, nombre) : 0;
+        };
+
+        const safe = (valeur) =>
+          String(valeur ?? "").replace(
+            /[&<>"']/g,
+            (caractere) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[caractere],
+          );
+
+        const total = quantite(t.total);
+        const payes = quantite(t.confirmed);
+        const attente = Math.max(0, total - payes);
+
+        const indicateurs = [
+          {
+            titre: "Total à prévoir",
+            valeur: total,
+            precision: "Paiements validés et en attente",
+            couleur: "#921e27",
+            fond: "#fbf3f3",
+          },
+          {
+            titre: "Déjà payés",
+            valeur: payes,
+            precision: "Quantité couverte par les paiements validés",
+            couleur: "#28613e",
+            fond: "#eff7f0",
+          },
+          {
+            titre: "En attente de paiement",
+            valeur: attente,
+            precision: "Déjà compris dans le total à prévoir",
+            couleur: "#856018",
+            fond: "#fcf7eb",
+          },
+          {
+            titre: "Pains ajoutés à l’inscription",
+            valeur: quantite(t.extras),
+            precision: "Ajoutés aux dossiers des coureurs",
+            couleur: "#24302b",
+            fond: "#ffffff",
+          },
+          {
+            titre: "Commandes sans inscription",
+            valeur: quantite(t.supporters),
+            precision: "Commandés séparément par les supporters",
+            couleur: "#24302b",
+            fond: "#ffffff",
+          },
+        ];
+
+        tot.classList.remove("notice");
+        tot.style.margin = "20px 0 28px";
+
+        tot.innerHTML = `
+            <div style="
+              display:grid;
+              grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+              gap:12px;
+            ">
+              ${indicateurs
+                .map(
+                  (info) => `
+                <div style="
+                  min-width:0;
+                  padding:20px;
+                  border:1px solid #e1e5df;
+                  border-radius:8px;
+                  background:${info.fond};
+                ">
+                  <div style="
+                    font-size:13px;
+                    font-weight:600;
+                    line-height:1.5;
+                    color:${info.couleur};
+                  ">
+                    ${info.titre}
+                  </div>
+        
+                  <div style="
+                    margin:8px 0;
+                    font-size:32px;
+                    font-weight:700;
+                    line-height:1.2;
+                    color:${info.couleur};
+                  ">
+                    ${info.valeur.toLocaleString("fr-BE")}
+                  </div>
+        
+                  <div style="
+                    font-size:12px;
+                    line-height:1.6;
+                    color:#69716c;
+                  ">
+                    ${info.precision}
+                  </div>
+                </div>
+              `,
+                )
+                .join("")}
+            </div>
+        
+            <p style="
+              margin:14px 0 0;
+              font-size:12px;
+              line-height:1.7;
+              color:#69716c;
+            ">
+              Toutes les valeurs indiquent des
+              <strong>quantités de pains saucisse</strong>.
+              Le total additionne les pains ajoutés aux inscriptions et les commandes sans inscription.
+            </p>
+          `;
+
+        const statutsPaiement = {
+          pending: "En attente de paiement",
+          paid: "Paiement vérifié",
+          cancelled: "Annulée",
+        };
+
+        const statutsMail = {
+          queued: "Mail en attente",
+          sending: "Mail en cours d’envoi",
+          sent: "Mail envoyé",
+          failed: "Échec du mail",
+          unknown: "Envoi du mail à vérifier",
+          not_sent: "Mail non envoyé",
+          skipped: "Remplacé par la confirmation de paiement",
+        };
+
+        const retryable = (status) => ["failed", "unknown"].includes(status);
+        tbody.innerHTML = (d.sausageOrders || [])
+          .map((order) => {
+            const confirmation = order.confirmation_mail || "not_sent";
+            const button = (label, type) =>
+              `<button type="button" class="outline" data-id="${safe(order.id)}" data-mail-type="${type}">${label}</button>`;
+            const paymentActions =
+              order.status === "pending"
+                ? `<button type="button" data-id="${safe(order.id)}" data-status="paid">Paiement vérifié</button><button type="button" class="outline" data-id="${safe(order.id)}" data-status="cancelled">Annuler</button>`
+                : "";
+            const receivedAction =
+              order.status === "pending" && retryable(order.mail)
+                ? button("Relancer le mail reçu", "received")
+                : "";
+            const confirmationAction =
+              order.status === "paid" && (retryable(confirmation) || confirmation === "not_sent")
+                ? button(
+                    confirmation === "not_sent"
+                      ? "Envoyer la confirmation"
+                      : "Relancer la confirmation",
+                    "confirmed",
+                  )
+                : "";
+            const details = [order.mail_error || order.error, order.confirmation_error].filter(
+              Boolean,
+            );
+            return `<tr>
+            <td><strong>${safe(order.id)}</strong></td>
+            <td>${safe(order.first)} ${safe(order.last)}</td>
+            <td>${safe(order.email)}</td>
+            <td>${quantite(order.quantity).toLocaleString("fr-BE")}</td>
+            <td>${Number(order.amount).toLocaleString("fr-BE", { style: "currency", currency: "EUR" })}</td>
+            <td>${safe(statutsPaiement[order.status] || order.status)}<br>
+              <span class="small">Demande reçue : ${safe(statutsMail[order.mail] || order.mail || "—")}</span>
+              ${order.status === "paid" ? `<br><span class="small">Confirmation : ${safe(statutsMail[confirmation] || confirmation)}</span>` : ""}
+              ${details.map((text) => `<br><span class="small">${safe(text)}</span>`).join("")}
+            </td>
+            <td>${paymentActions + receivedAction + confirmationAction || "—"}</td>
+          </tr>`;
+          })
+          .join("");
+        if (!(d.sausageOrders || []).length)
+          tbody.innerHTML =
+            '<tr><td colspan="7" style="padding:24px;text-align:center;color:#69716c">Aucune commande de supporters pour le moment.</td></tr>';
+        tbody.querySelectorAll("button[data-id]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const mailType = button.dataset.mailType;
+            const order = (d.sausageOrders || []).find((o) => o.id === button.dataset.id);
+            const previous = mailType === "received" ? order?.mail : order?.confirmation_mail;
+            const question = mailType
+              ? retryable(previous)
+                ? "Vérifiez les messages envoyés dans Gmail pour éviter un doublon. Confirmez-vous la relance de ce mail ?"
+                : "Placer le mail de confirmation de cette commande payée dans la file d’envoi ?"
+              : button.dataset.status === "paid"
+                ? "Avez-vous réellement vérifié le virement bancaire ? Un mail de confirmation sera programmé."
+                : "Annuler cette commande ?";
+            if (!confirm(question)) return;
+            const feedback = document.getElementById("sausage-feedback");
+            const buttons = button.closest("tr").querySelectorAll("button");
+            buttons.forEach((b) => (b.disabled = true));
+            if (feedback) feedback.textContent = "Traitement en cours…";
+            try {
+              const result = await api(
+                mailType ? "sausage-mail" : "sausage-action",
+                mailType
+                  ? { id: button.dataset.id, type: mailType }
+                  : { id: button.dataset.id, status: button.dataset.status },
+              );
+              if (feedback) feedback.textContent = result.message || "Modification enregistrée.";
+              try {
+                await loadAdmin();
+              } catch (error) {
+                if (feedback)
+                  feedback.textContent =
+                    "Modification enregistrée. Cliquez sur Actualiser pour afficher le nouvel état.";
+              }
+            } catch (error) {
+              if (feedback) feedback.textContent = "Erreur : " + error.message;
+              buttons.forEach((b) => (b.disabled = false));
+            }
+          });
+        });
+      }
+    </script>
+    <script>
+      let latestAdminSnapshot = null,
+        previousContentVersions = [];
+      const oldLoadAdmin = loadAdmin;
+      loadAdmin = async function () {
+        const data = await oldLoadAdmin();
+        latestAdminSnapshot = data;
+        renderExecutiveDashboard(data);
+        renderWaitlistAdmin(data);
+        enhanceRegistrationActions(data);
+        return data;
+      };
+      function renderExecutiveDashboard(d) {
+        const rs = d.records || [],
+          orders = d.sausageOrders || [],
+          logs = d.logs || [],
+          paid = rs.filter((r) => r.status === "paid"),
+          pending = rs.filter((r) => r.status === "pending"),
+          paidOrders = orders.filter((o) => o.status === "paid");
+        const confirmed = paid.reduce((n, r) => n + Number(r.seats || 0), 0),
+          reserved = pending.reduce((n, r) => n + Number(r.seats || 0), 0),
+          income =
+            rs
+              .filter(
+                (r) =>
+                  r.status === "paid" ||
+                  (r.status === "cancelled" && r.was_paid && r.refund_status !== "done"),
+              )
+              .reduce((n, r) => n + Number(r.amount || 0), 0) +
+            paidOrders.reduce((n, o) => n + Number(o.amount || 0), 0),
+          mailErrors =
+            logs.filter((l) => ["unknown", "failed"].includes(l.status)).length +
+            orders.filter((o) => ["unknown", "failed"].includes(o.mail)).length +
+            orders.filter((o) => ["unknown", "failed"].includes(o.confirmation_mail)).length;
+        const stats = [
+          ["Coureurs confirmés", confirmed],
+          ["Places en attente", reserved],
+          [
+            "Paiements à vérifier",
+            pending.length + orders.filter((o) => o.status === "pending").length,
+          ],
+          ["Encaissements validés", income.toFixed(2).replace(".", ",") + " €"],
+          ["Pains saucisse à prévoir", d.sausageTotals?.total || 0],
+          ["E-mails à vérifier", mailErrors],
+        ];
+        document.getElementById("admin-kpis").innerHTML = stats
+          .map(
+            ([k, v]) =>
+              '<div class="admin-kpi"><strong>' +
+              esc(v) +
+              "</strong><span>" +
+              esc(k) +
+              "</span></div>",
+          )
+          .join("");
+        const alerts = document.getElementById("admin-alerts");
+        const parts = [];
+        if (!d.emailReady) parts.push("Envoi Gmail non autorisé");
+        if (!d.remindersScheduled) parts.push("Planification automatique non activée");
+        if (mailErrors) parts.push(mailErrors + " e-mail(s) en échec ou état incertain");
+        if (pending.length) parts.push(pending.length + " paiement(s) coureurs à vérifier");
+        if (orders.some((o) => o.status === "pending"))
+          parts.push(
+            orders.filter((o) => o.status === "pending").length + " commande(s) à vérifier",
+          );
+        alerts.className = "admin-alerts" + (parts.length ? "" : " good");
+        alerts.textContent = parts.length
+          ? "À traiter : " + parts.join(" · ")
+          : "Aucune alerte en attente.";
+        document.getElementById("admin-audit-list").innerHTML =
+          (d.history || [])
+            .map((x) => "<li>" + esc(x.date) + " — " + esc(x.action) + "</li>")
+            .join("") || "<li>Aucune modification enregistrée.</li>";
+      }
+      function exportFullBackup() {
+        if (!latestAdminSnapshot) {
+          alert("Actualisez le tableau de bord.");
+          return;
+        }
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          records: latestAdminSnapshot.records,
+          sausageOrders: latestAdminSnapshot.sausageOrders,
+          waitlist: latestAdminSnapshot.waitlist,
+          logs: latestAdminSnapshot.logs,
+          history: latestAdminSnapshot.history,
+          contents: latestAdminSnapshot.contents,
+          templates: latestAdminSnapshot.templates,
+        };
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+        );
+        a.download = "Sauvegarde_Backyard_" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      async function loadContentHistory() {
+        const page = document.getElementById("contentpage").value;
+        try {
+          const d = await api("content-history", { page });
+          previousContentVersions = d.history || [];
+          document.getElementById("content-history-select").innerHTML = previousContentVersions
+            .map((x, i) => '<option value="' + i + '">' + esc(x.date) + "</option>")
+            .join("");
+          document.getElementById("history-feedback").textContent = previousContentVersions.length
+            ? previousContentVersions.length + " version(s) disponible(s)."
+            : "Aucune version antérieure.";
+        } catch (e) {
+          document.getElementById("history-feedback").textContent = e.message;
+        }
+      }
+      function previewHistoricalContent() {
+        const i = Number(document.getElementById("content-history-select").value);
+        if (!previousContentVersions[i]) return;
+        document.getElementById("contentbody").value = previousContentVersions[i].text;
+        previewContent();
+        document.getElementById("history-feedback").textContent =
+          "Version chargée dans l’éditeur et prévisualisée. Rien n’a encore été publié.";
+      }
+      async function restoreHistoricalContent() {
+        if (
+          !confirm(
+            "Publier la version affichée dans l’éditeur ? La version actuelle sera sauvegardée.",
+          )
+        )
+          return;
+        await saveContentPage();
+        await loadContentHistory();
+      }
+      // Preview with the exact original page layout, without publishing or changing public HTML.
+      previewContent = function () {
+        const page = document.getElementById("contentpage").value;
+        const text = document.getElementById("contentbody").value;
+        const container = document.getElementById("contentpreview");
+        const message = document.getElementById("contentmsg");
+      
+        try {
+          const expected = parseManagedSections(
+            DEFAULT_PAGE_CONTENTS[page]
+          ).length;
+      
+          validateManagedContent(page, text, expected);
+      
+        } catch (error) {
+          message.textContent = "Aperçu impossible : " + error.message;
+          return;
+        }
+      
+        container.classList.remove("hidden");
+        container.innerHTML = "";
+      
+        const frame = document.createElement("iframe");
+      
+        frame.className = "preview-frame";
+        frame.title = "Aperçu du rendu public";
+        frame.setAttribute("sandbox", "allow-same-origin");
+      
+        frame.addEventListener("load", () => {
+          try {
+            renderManagedContent(frame.contentDocument, page, text);
+      
+            message.textContent =
+              "Aperçu du rendu public : aucune modification publiée.";
+      
+          } catch (error) {
+            message.textContent = "Aperçu impossible : " + error.message;
+          }
+        });
+      
+        frame.src = page + ".html?preview=" + Date.now();
+        container.append(frame);
+      };
+    </script>
+    <script>
+      document.querySelectorAll('.admin-sidebar a[href^="#"]').forEach(function (lien) {
+        lien.addEventListener("click", function () {
+          const identifiant = lien.getAttribute("href").slice(1);
+          const section = document.getElementById(identifiant);
+
+          if (!section) return;
+
+          const volet = Array.from(section.children).find(function (element) {
+            return element.tagName === "DETAILS";
+          });
+
+          if (volet) volet.open = true;
+        });
+      });
+    </script>
+    <script>
+      async function refreshAdmin(button) {
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = "Actualisation…";
+        showFeedback("Actualisation en cours…", "pending");
+        try {
+          await loadAdmin();
+          const text =
+            "Actualisé à " +
+            new Date().toLocaleTimeString("fr-BE", { timeZone: "Europe/Brussels" });
+          document.getElementById("last-refresh").textContent = text;
+          showFeedback(text, "success");
+        } catch (error) {
+          showFeedback("Actualisation impossible : " + error.message, "error");
+        } finally {
+          button.disabled = false;
+          button.textContent = label;
+        }
+      }
+      function renderWaitlistAdmin(data) {
+        const pool = data.allocation || {};
+        document.getElementById("waitlist-pool").textContent =
+          (pool.protected || 0) +
+          " place(s) réservée(s) à la liste d’attente · " +
+          (pool.offered || 0) +
+          " en proposition · " +
+          (pool.available || 0) +
+          " à attribuer. Les places libérées ne sont pas rouvertes au public.";
+        const rows = data.waitlist || [],
+          labels = {
+            waiting: "En attente",
+            offered: "Proposition en cours",
+            registered: "Inscription créée",
+            withdrawn: "Demande retirée",
+          };
+        document.getElementById("admin-waitlist").innerHTML =
+          rows
+            .map((entry) => {
+              const offer =
+                entry.status === "waiting"
+                  ? '<button type="button" data-offer="' +
+                    esc(entry.id) +
+                    '" ' +
+                    ((pool.available || 0) < entry.seats ? "disabled" : "") +
+                    ">Proposer " +
+                    entry.seats +
+                    " place(s) · 24 h</button>"
+                  : entry.status === "offered"
+                    ? '<button type="button" class="outline" data-withdraw="' +
+                      esc(entry.id) +
+                      '">Retirer la proposition</button>'
+                    : "—";
+              return (
+                "<tr><td>" +
+                esc(entry.id) +
+                "</td><td>" +
+                esc(entry.first + " " + entry.last) +
+                "<br>" +
+                esc(entry.email) +
+                "</td><td>" +
+                esc(entry.kind === "team" ? "Équipe de " + entry.seats : "Individuel") +
+                "</td><td>" +
+                esc(labels[entry.status] || entry.status) +
+                '<br><span class="small">Mail : ' +
+                esc(entry.offer_mail || entry.received_mail || "—") +
+                "</span></td><td>" +
+                (entry.status === "offered"
+                  ? esc(
+                      new Date(entry.offer_expires).toLocaleString("fr-BE", {
+                        timeZone: "Europe/Brussels",
+                      }),
+                    )
+                  : "—") +
+                "</td><td>" +
+                offer +
+                "</td></tr>"
+              );
+            })
+            .join("") || '<tr><td colspan="6">Aucune demande sur la liste d’attente.</td></tr>';
+        document.querySelectorAll("#admin-waitlist button").forEach((button) =>
+          button.addEventListener("click", async () => {
+            const withdraw = button.dataset.withdraw;
+            const question = withdraw
+              ? "Retirer cette proposition ? Les places resteront réservées à la liste d’attente."
+              : "Envoyer une proposition personnelle valable environ 24 h à cette demande ?";
+            if (!confirm(question)) return;
+            button.disabled = true;
+            try {
+              const result = await api(withdraw ? "withdraw-offer" : "offer-waitlist", {
+                id: withdraw || button.dataset.offer,
+              });
+              await loadAdmin();
+              showFeedback(result.message, "success");
+            } catch (error) {
+              showFeedback(error.message, "error");
+              button.disabled = false;
+            }
+          }),
+        );
+      }
+      function enhanceRegistrationActions(data) {
+        const cutoff = Date.parse(data.cancellationDeadline || "2027-04-24T08:00:00Z");
+        const rows = [...document.querySelectorAll("#records tr")];
+        (data.records || []).forEach((record, index) => {
+          const row = rows[index];
+          if (!row) return;
+          const actions = row.cells[5],
+            payment = row.cells[4];
+          const canCancel = ["paid", "pending"].includes(record.status) && Date.now() <= cutoff;
+          const oldCancel = [...actions.querySelectorAll("button")].find((button) =>
+            button.getAttribute("onclick")?.includes("'cancel'"),
+          );
+          if (!canCancel && oldCancel) oldCancel.remove();
+          if (canCancel && !oldCancel) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "outline";
+            button.textContent = "Annuler le dossier";
+            button.addEventListener("click", () => action(record.id, "cancel"));
+            actions.append(button);
+          }
+          if (record.status === "cancelled") {
+            const detail = document.createElement("p");
+            detail.className = "small";
+            detail.textContent =
+              record.refund_status === "pending"
+                ? "À rembourser : " + Number(record.refund_amount).toLocaleString("fr-BE") + " €"
+                : record.refund_status === "done"
+                  ? "Remboursement effectué"
+                  : "Aucun remboursement dû";
+            payment.append(detail);
+            if (record.refund_status === "pending") {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.textContent = "Remboursement effectué";
+              button.addEventListener("click", async () => {
+                if (
+                  !confirm(
+                    "Confirmez-vous avoir réellement effectué le remboursement bancaire de " +
+                      record.refund_amount +
+                      " € ?",
+                  )
+                )
+                  return;
+                button.disabled = true;
+                try {
+                  const result = await api("refund-registration", { id: record.id });
+                  await loadAdmin();
+                  showFeedback(result.message, "success");
+                } catch (error) {
+                  showFeedback(error.message, "error");
+                  button.disabled = false;
+                }
+              });
+              actions.append(button);
+            }
+          }
+        });
+      }
+    </script></body
+  >
+</html>

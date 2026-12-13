@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <meta
+      content="Backyard des Pionniers de Magnée, le 1er mai 2027 : 12 heures sur une boucle de 4,1 km. Solo ou relais de 2 à 6, 20 € par personne."
+      name="description"
+    />
+    <title>Inscription · Backyard Magnée</title>
+    <link href="assets/style.css" rel="stylesheet" />
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <style>
+      .waiting-form-alert {
+        padding: 18px;
+        background: #fff3ef;
+        border: 1px solid #921e27;
+        border-radius: 6px;
+        margin: 18px 0;
+      }
+      .waiting-form-alert strong {
+        display: block;
+        color: #921e27;
+      }
+      .waiting-form-alert p {
+        margin: 8px 0 14px;
+        font-size: 13px;
+      }
+      #waitlist-dialog {
+        width: min(680px, calc(100% - 28px));
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        padding: 26px;
+        border: 1px solid #d8ded5;
+        border-radius: 10px;
+        background: #fff;
+        color: #24302b;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        box-sizing: border-box;
+      }
+      #waitlist-dialog:not([open]) {
+        display: none;
+      }
+      #waitlist-dialog::backdrop {
+        background: rgba(20, 29, 24, 0.78);
+      }
+      .waitlist-dialog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 14px;
+      }
+      .waitlist-dialog-head h2 {
+        margin: 0;
+        font-size: 24px;
+      }
+      #waitlist-description {
+        font-size: 13px;
+        color: #69716c;
+      }
+      .waitlist-close {
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        font-size: 25px;
+        line-height: 1;
+      }
+      #waitlist-submit {
+        margin-top: 18px;
+        width: 100%;
+      }
+      body.waitlist-modal-open {
+        overflow: hidden;
+      }
+      @media (max-width: 650px) {
+        #waitlist-dialog {
+          padding: 20px;
+        }
+        .waiting-form-alert button {
+          width: 100%;
+        }
+      }
+    </style></head
+  >
+  <body>
+    <header>
+      <div class="headerinner">
+        <a class="brand" href="index.html">
+          <img alt="Logo des Pionniers de Magnée" src="assets/logo-pionniers.png" />
+          <span>Backyard de Magnée<small>Organisée par les Pionniers · 110M</small></span>
+        </a>
+        <nav aria-label="Navigation principale">
+          <a href="index.html">Accueil</a>
+          <a href="parcours.html">Parcours</a>
+          <a href="infos.html">Infos pratiques</a>
+          <a href="reglement.html">Règlement</a>
+          <a href="classement.html">Classement</a>
+          <a class="btn" href="inscription.html">S’inscrire</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="pagehead">
+        <div class="crumb">
+          <a href="index.html">Accueil </a>
+          / Inscription
+        </div>
+        <h1>Inscription </h1>
+        <p class="lede">Choisissez votre format et renseignez les coureurs. </p>
+      </div>
+
+      <section class="section register" id="inscription">
+        <div class="split">
+          <aside>
+            <h2>Tarif et conditions</h2>
+            <table class="tariffs">
+              <tr><th>Individuel</th><td>20 €</td></tr
+              ><tr><th>Équipe de 2 à 6</th><td>40 à 120 €</td></tr>
+            </table>
+            <p style="margin-top: 18px"
+              >Inclus pour chaque coureur : ravitaillement en fin de boucle et une médaille. Le pain saucisse est en option à 4 € pièce.</p
+            >
+            <div class="notice"
+              >Votre inscription sera confirmée par email après réception et vérification du
+              paiement.</div
+            >
+            <details>
+              <summary>Conditions à retenir </summary>
+              <p
+                >Course le 1er mai 2027 de 10 h à 22 h. Retrait des badges de 8 h 30 à 9 h 30.
+                Dernière boucle badgée à l’arrivée avant 22 h.</p
+              >
+              <p
+                >Annulation avec remboursement possible jusqu’au 24 avril 2027 à 10 h.
+                Prévoyez une frontale et des vêtements visibles dans le noir.</p
+              >
+              <a class="small" href="reglement.html">Lire le règlement complet</a>
+            </details>
+          </aside>
+          <form class="panel" id="form">
+            <div class="choice">
+              <button class="active" id="solo" onclick="choose('solo')" type="button"
+                >Individuel<small>1 coureur</small></button
+              >
+              <button id="team" onclick="choose('team')" type="button"
+                >Équipe de 2 à 6<small>2 à 6 coureurs en relais</small></button
+              >
+            </div>
+            <div class="hidden" id="teamfield"
+              ><label for="teamsize">Nombre de coureurs dans l’équipe</label
+              ><select id="teamsize" onchange="renderRunners()"
+                ><option value="2">2 coureurs — 40 €</option
+                ><option value="3">3 coureurs — 60 €</option
+                ><option value="4">4 coureurs — 80 €</option
+                ><option value="5">5 coureurs — 100 €</option
+                ><option value="6">6 coureurs — 120 €</option></select
+              >
+              <label>Nom de l’équipe</label>
+              <input id="teamname" maxlength="80" />
+            </div>
+            <div id="runners"> </div>
+            <label for="extras"
+              >Pains saucisse à ajouter (coureurs et/ou supporters) · 4 € pièce</label
+            >
+            <input
+              id="extras"
+              max="1000"
+              min="0"
+              oninput="updateTotal()"
+              required=""
+              step="1"
+              type="number"
+              value="0"
+            />
+            <p class="small"
+              >Le pain saucisse n’est pas compris dans l’inscription. Indiquez le nombre total souhaité, pour les coureurs et/ou les supporters.</p
+            >
+            <div class="row">
+              <div>
+                <label>Email de contact</label>
+                <input id="email" maxlength="150" required="" type="email" />
+              </div>
+              <div>
+                <label>Téléphone de contact</label>
+                <input id="phone" maxlength="30" required="" type="tel" />
+              </div>
+            </div>
+            <label>
+              <input required="" type="checkbox" />J’accepte l’utilisation de ces informations pour
+              la gestion de la course et je confirme avoir l’accord des coureurs inscrits. J’ai pris
+              connaissance du règlement, notamment de la date limite d’annulation et de
+              remboursement.
+            </label>
+            <div class="notice" id="total">Total : 20 € </div>
+            <div aria-label="Étapes de confirmation" class="status-steps"
+              ><span>1. Demande reçue</span><span>2. Paiement en attente</span
+              ><span>3. Inscription confirmée</span></div
+            ><div class="notice" id="opening" hidden>Préparation des inscriptions… </div
+            ><div class="capacity-banner" id="capacity-detail"
+              >Vérification des places disponibles…</div
+            >
+            <div class="waiting-form-alert hidden" id="waitlist-form-alert">
+              <strong id="waitlist-form-message"></strong>
+              <p>Votre choix et vos coordonnées peuvent être repris dans la liste d’attente.</p>
+              <button type="button" onclick="goToWaitlist()"
+                >Continuer sur la liste d’attente</button
+              >
+            </div>
+            <button disabled="" id="submit" type="submit">Enregistrer mon inscription </button>
+            <div aria-live="polite" id="result" role="status"> </div>
+          </form>
+        </div>
+      </section>
+      <section class="section register sausage-register" id="commande-supporters"
+        ><div class="sausage-heading"
+          ><div class="eyebrow">Pour les accompagnants et visiteurs</div
+          ><h2>Commander des pains saucisse</h2
+          ><p class="lede"
+            >Vous ne courez pas ? Commandez vos pains saucisse directement ici, sans inscription à
+            la course.</p
+          ></div
+        ><div class="split"
+          ><aside
+            ><div class="sausage-side"
+              ><div class="eyebrow">Commande indépendante</div><h3>Pour tous les supporters.</h3
+              ><p
+                >Les pains saucisse sont disponibles à <strong>4 € pièce</strong>. Il n’est pas
+                nécessaire de participer à la course.</p
+              ><div class="sausage-price"><strong>4 €</strong><span>par pain saucisse</span></div
+              ><p class="small"
+                >Le paiement se fait par virement. Vous recevrez une référence de commande et les
+                informations nécessaires après validation du formulaire.</p
+              ><div class="notice">Cette commande ne réserve aucune place de coureur.</div></div
+            ></aside
+          ><form class="panel" id="sausageform"
+            ><h3>Votre commande</h3
+            ><p class="small">Renseignez vos coordonnées et la quantité souhaitée.</p
+            ><div class="row"
+              ><div
+                ><label for="psfirst">Prénom</label
+                ><input id="psfirst" maxlength="60" required="" /></div
+              ><div
+                ><label for="pslast">Nom</label
+                ><input id="pslast" maxlength="60" required="" /></div></div
+            ><div class="row"
+              ><div
+                ><label for="psemail">E-mail</label
+                ><input id="psemail" maxlength="150" required="" type="email" /></div
+              ><div
+                ><label for="psphone">Téléphone</label
+                ><input id="psphone" maxlength="30" required="" type="tel" /></div></div
+            ><label for="psquantity">Nombre de pains saucisse</label
+            ><input id="psquantity" max="100" min="1" required="" type="number" value="1" /><p
+              class="notice"
+              id="pstotal"
+              >Total : 4 €</p
+            ><label class="consent"
+              ><input required="" type="checkbox" /> J’accepte l’utilisation de mes coordonnées pour
+              le suivi de cette commande.</label
+            ><button id="pssubmit" type="submit">Enregistrer ma commande</button
+            ><div aria-live="polite" id="psresult" role="status"></div></form></div></section
+    ></main>
+    <footer>
+      <div class="footerinner">
+        <div class="footeridentity">
+          <img alt="Pionniers 110M" src="assets/logo-pionniers.png" />
+          <div
+            ><strong>Pionniers de Magnée</strong
+            ><small>1er mai 2027 · Locaux scouts de Magnée</small>
+          </div>
+        </div>
+        <div class="footerlinks">
+          <a href="mailto:pionnierdemagnee@gmail.com">Contacter l’organisation</a>
+          <a href="reglement.html">Règlement</a>
+          <a href="organisation.html">Espace organisateur</a>
+        </div>
+      </div>
+      <div style="max-width:1140px;margin:0 auto;padding:0 22px 25px;">
+        <div style="
+          border-top:1px solid #e1e5df;
+          padding-top:20px;
+          text-align:center;
+          font-size:12px;
+        ">
+          <p style="margin:0 0 8px;color:#69716c;">
+            Suivez les Pionniers
+          </p>
+      
+          <div style="
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:8px 24px;
+          ">
+            <a
+              href="https://www.instagram.com/pionniers_magnee"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color:#921e27;font-weight:600;padding:12px 0;"
+            >
+              Instagram
+            </a>
+      
+            <a
+              href="https://www.facebook.com/share/1F1ueTZ3K3/?mibextid=wwXIfr"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color:#921e27;font-weight:600;padding:12px 0;"
+            >
+              Facebook
+            </a>
+      
+            <a
+              href="https://www.tiktok.com/@pio.de.magne"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color:#921e27;font-weight:600;padding:12px 0;"
+            >
+              TikTok
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <dialog
+      id="waitlist-dialog"
+      aria-labelledby="waitlist-title"
+      aria-describedby="waitlist-description"
+    >
+      <div class="waitlist-dialog-head">
+        <h2 id="waitlist-title">Liste d’attente</h2>
+        <button
+          type="button"
+          class="outline waitlist-close"
+          id="waitlist-close"
+          aria-label="Fermer la liste d’attente"
+          >×</button
+        >
+      </div>
+      <p id="waitlist-description"
+        >Cette demande ne réserve aucune place. Aucun paiement n’est demandé à ce stade.</p
+      >
+      <form id="waitlist-form"
+        ><div class="row"
+          ><div
+            ><label for="wlfirst">Prénom</label
+            ><input id="wlfirst" maxlength="60" required="" /></div
+          ><div
+            ><label for="wllast">Nom</label
+            ><input id="wllast" maxlength="60" required="" /></div></div
+        ><div class="row"
+          ><div
+            ><label for="wlemail">E-mail</label
+            ><input id="wlemail" maxlength="150" required="" type="email" /></div
+          ><div
+            ><label for="wlphone">Téléphone</label
+            ><input id="wlphone" maxlength="30" required="" type="tel" /></div></div
+        ><label for="wlkind">Format souhaité</label
+        ><select
+          id="wlkind"
+          onchange="
+            document.getElementById('wlteamfield').classList.toggle('hidden', this.value !== 'team')
+          "
+          ><option value="solo">Individuel</option
+          ><option value="team">Équipe de 2 à 6</option></select
+        ><div id="wlteamfield" class="hidden"
+          ><label for="wlseats">Nombre de coureurs souhaité</label
+          ><select id="wlseats"
+            ><option value="2">2 coureurs</option
+            ><option value="3">3 coureurs</option
+            ><option value="4">4 coureurs</option
+            ><option value="5">5 coureurs</option
+            ><option value="6">6 coureurs</option></select
+          ></div
+        ><button id="waitlist-submit" type="submit"
+          >Enregistrer ma demande sur la liste d’attente</button
+        ><p id="wlresult" role="status"></p
+      ></form>
+    </dialog>
+
+    <script>
+      "use strict";
+      let kind = "solo";
+      let state = { open: false, remaining: 0 };
+      const $ = (selector) => document.querySelector(selector);
+      const esc = (value) =>
+        String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+        );
+
+      function updateTotal() {
+        const extras = Math.max(0, Number($("#extras").value) || 0);
+        $("#total").textContent = "Total à payer : " + (runnerCount() * 20 + extras * 4) + " €";
+      }
+      function updateButton() {
+        $("#submit").disabled = !state.open || state.remaining < runnerCount();
+        if (typeof updateCapacity === "function") updateCapacity();
+      }
+      function choose(selected) {
+        kind = selected;
+        $("#solo").classList.toggle("active", kind === "solo");
+        $("#team").classList.toggle("active", kind === "team");
+        $("#teamfield").classList.toggle("hidden", kind !== "team");
+        $("#teamname").required = kind === "team";
+        renderRunners();
+      }
+      function runnerCount() {
+        return kind === "solo" ? 1 : Number($("#teamsize").value);
+      }
+      function renderRunners() {
+        const previous = [...document.querySelectorAll(".runner")].map((row) =>
+          [...row.querySelectorAll("input")].map((input) => input.value),
+        );
+        $("#runners").innerHTML = Array.from(
+          { length: runnerCount() },
+          (_, i) => `
+    <div class="runner">
+      <label>Coureur ${i + 1}</label>
+      <div class="row">
+        <input placeholder="Prénom" aria-label="Prénom coureur ${i + 1}" required maxlength="60">
+        <input placeholder="Nom" aria-label="Nom coureur ${i + 1}" required maxlength="60">
+      </div>
+      <p class="small">Une médaille est incluse pour ce coureur. Pain saucisse en option ci-dessous, à 4 € pièce.</p>
+    </div>`,
+        ).join("");
+        document.querySelectorAll(".runner").forEach((row, i) => {
+          row.querySelectorAll("input").forEach((input, j) => {
+            input.value = previous[i]?.[j] || "";
+          });
+        });
+        updateTotal();
+        updateButton();
+        if (typeof updateCapacity === "function") updateCapacity();
+      }
+
+      function paymentQRData(data) {
+        const iban = String(data.iban || "")
+          .replace(/\s/g, "")
+          .toUpperCase();
+        const beneficiary = String(data.beneficiary || "")
+          .replace(/[\r\n]/g, " ")
+          .trim();
+        const reference = String(data.id || "")
+          .replace(/[\r\n]/g, " ")
+          .trim();
+        const amount = Number(data.amount);
+        if (
+          !/^BE\d{14}$/.test(iban) ||
+          !beneficiary ||
+          !reference ||
+          !Number.isFinite(amount) ||
+          amount <= 0
+        )
+          return "";
+        return [
+          "BCD",
+          "002",
+          "1",
+          "SCT",
+          "",
+          beneficiary.slice(0, 70),
+          iban,
+          "EUR" + amount.toFixed(2),
+          "",
+          "",
+          reference.slice(0, 140),
+          "",
+        ].join("\n");
+      }
+      function renderPaymentSummary(target, data, title) {
+        target.innerHTML = `<div class="success"><strong>${esc(title)} · ${esc(data.id)}</strong>
+    <p>Demande enregistrée. La confirmation sera envoyée après réception et vérification du paiement.</p>
+    <p>Virement : <strong>${esc(Number(data.amount).toLocaleString("fr-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))} €</strong><br>
+    IBAN : ${esc(data.iban)}<br>Bénéficiaire : ${esc(data.beneficiary)}<br>
+    Communication : <strong>${esc(data.id)}</strong></p>
+    <div class="payment-qr"></div>
+    <p class="small">Conservez votre référence. Un mail récapitulatif est placé dans la file d’envoi.</p></div>`;
+        if (data.cancelUrl) {
+          const link = document.createElement("a");
+          link.href = data.cancelUrl;
+          link.className = "small";
+          link.textContent =
+            "Annuler mon dossier et demander le remboursement avant le 24 avril 2027 à 10 h";
+          target.querySelector(".success").append(link);
+        }
+        const container = target.querySelector(".payment-qr");
+        const dataText = paymentQRData(data);
+        if (!dataText || typeof qrcode === "undefined") {
+          container.textContent =
+            "QR indisponible : utilisez les informations de virement ci-dessus.";
+          return;
+        }
+        const qr = document.createElement("div");
+        const label = document.createElement("p");
+        label.className = "small";
+        label.textContent =
+          "QR de virement SEPA — vérifiez le montant, le bénéficiaire et la référence dans votre application bancaire.";
+        container.append(qr, label);
+        
+        try {
+          qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+        
+          const qrCode = qrcode(0, "M");
+          qrCode.addData(dataText, "Byte");
+          qrCode.make();
+        
+          qr.innerHTML = qrCode.createSvgTag(5, 20);
+        
+          const svg = qr.querySelector("svg");
+          svg.style.width = "220px";
+          svg.style.height = "220px";
+          svg.style.maxWidth = "100%";
+          svg.style.backgroundColor = "#ffffff";
+        
+        } catch (error) {
+          console.error("Erreur génération QR :", error);
+          container.textContent =
+            "Le QR ne peut pas être affiché. Les informations de virement ci-dessus restent disponibles.";
+        }
+
+      }
+      async function api(action, data) {
+        const url = window.BACKYARD_CONFIG?.apiUrl;
+        if (!url)
+          throw new Error("Le service d’inscription n’est pas connecté. Vérifiez config.js.");
+        const response = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action,
+            method: data ? "POST" : "GET",
+            key: "",
+            data: data || {},
+          }),
+        });
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error(
+            "Réponse du service illisible. Vérifiez le déploiement Apps Script et ses autorisations.",
+          );
+        }
+        if (!response.ok || result.ok === false)
+          throw new Error(result.error || "Erreur du service d’inscription.");
+        return result;
+      }
+      async function refresh() {
+        $("#opening").textContent = "Vérification des inscriptions…";
+        try {
+          state = await api("state");
+          $("#opening").textContent = state.open
+            ? `Inscriptions ouvertes · ${state.remaining} place(s) disponible(s).`
+            : "Les inscriptions ne sont pas encore ouvertes.";
+        } catch (error) {
+          state = { open: false, remaining: 0 };
+          $("#opening").textContent = "Connexion indisponible : " + error.message;
+        }
+        updateButton();
+      }
+      $("#form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        $("#submit").disabled = true;
+        $("#result").textContent = "Enregistrement de votre demande en cours…";
+        try {
+          const runners = [...document.querySelectorAll(".runner")].map((row) => {
+            const fields = row.querySelectorAll("input");
+            return { first: fields[0].value.trim(), last: fields[1].value.trim() };
+          });
+          const result = await api("register", {
+            kind,
+            team: $("#teamname").value.trim(),
+            email: $("#email").value.trim(),
+            phone: $("#phone").value.trim(),
+            extraSausages: Number($("#extras").value),
+            runners,
+          });
+          renderPaymentSummary($("#result"), result, "Demande d’inscription reçue");
+          $("#form").reset();
+          choose("solo");
+        } catch (error) {
+          $("#result").textContent = "Inscription non confirmée : " + error.message;
+        } finally {
+          await refresh();
+        }
+      });
+      choose("solo");
+      refresh();
+    </script>
+    <script>
+      (function () {
+        const form = document.getElementById("sausageform"),
+          quantity = document.getElementById("psquantity"),
+          total = document.getElementById("pstotal"),
+          result = document.getElementById("psresult"),
+          button = document.getElementById("pssubmit");
+        quantity.addEventListener(
+          "input",
+          () => (total.textContent = "Total : " + (Number(quantity.value) || 0) * 4 + " €"),
+        );
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          button.disabled = true;
+          result.textContent = "Enregistrement en cours…";
+          try {
+            const response = await api("sausage-order", {
+              first: document.getElementById("psfirst").value,
+              last: document.getElementById("pslast").value,
+              email: document.getElementById("psemail").value,
+              phone: document.getElementById("psphone").value,
+              quantity: Number(quantity.value),
+            });
+            renderPaymentSummary(result, response, "Commande de pains saucisse reçue");
+            form.reset();
+            total.textContent = "Total : 4 €";
+          } catch (error) {
+            result.textContent = "Erreur : " + error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+      })();</script
+    ><script>
+      function syncWaitlistKind() {
+        document
+          .getElementById("wlteamfield")
+          .classList.toggle("hidden", document.getElementById("wlkind").value !== "team");
+      }
+      function goToWaitlist() {
+        const wanted = runnerCount();
+        document.getElementById("wlkind").value = kind;
+        document.getElementById("wlseats").value = String(kind === "team" ? wanted : 2);
+        const firstRunner = document.querySelector(".runner");
+        const inputs = firstRunner ? firstRunner.querySelectorAll("input") : [];
+        const values = {
+          wlfirst: inputs[0]?.value,
+          wllast: inputs[1]?.value,
+          wlemail: document.getElementById("email").value,
+          wlphone: document.getElementById("phone").value,
+        };
+        Object.entries(values).forEach(([id, value]) => {
+          if (value?.trim()) document.getElementById(id).value = value.trim();
+        });
+        syncWaitlistKind();
+        const dialog = document.getElementById("waitlist-dialog");
+        if (!dialog.open) dialog.showModal();
+        document.body.classList.add("waitlist-modal-open");
+        document.getElementById("wlfirst").focus({ preventScroll: true });
+      }
+      window.updateCapacity = function () {
+        const remaining = Number(state?.remaining);
+        if (!Number.isFinite(remaining)) return;
+        const full = state.open && remaining === 0;
+        const unavailable = state.open && remaining < runnerCount();
+        document.getElementById("capacity-detail").textContent = state.open
+          ? `${remaining} place(s) disponible(s) sur 250 · ` +
+            (remaining >= 2
+              ? `Équipes de 2 à ${Math.min(6, remaining)} possibles`
+              : remaining === 1
+                ? "Solo uniquement"
+                : "Complet")
+          : "Inscriptions non ouvertes";
+        document.getElementById("waitlist-form-alert").classList.toggle("hidden", !unavailable);
+        document.getElementById("waitlist-form-message").textContent = full
+          ? "Inscriptions complètes : continuez sur la liste d’attente."
+          : "Votre équipe dépasse le nombre de places restantes.";
+        document.getElementById("waitlist-title").textContent = full
+          ? "Liste d’attente"
+          : "Liste d’attente pour les formats complets";
+      };
+      const capacityObserver = new MutationObserver(updateCapacity);
+      capacityObserver.observe(document.getElementById("opening"), {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+      updateCapacity();
+      const waitlistDialog = document.getElementById("waitlist-dialog");
+      document
+        .getElementById("waitlist-close")
+        .addEventListener("click", () => waitlistDialog.close());
+      waitlistDialog.addEventListener("close", () =>
+        document.body.classList.remove("waitlist-modal-open"),
+      );
+
+      document.getElementById("wlkind").onchange = syncWaitlistKind;
+      document.getElementById("waitlist-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget,
+          button = document.getElementById("waitlist-submit"),
+          result = document.getElementById("wlresult");
+        const selectedKind = document.getElementById("wlkind").value;
+        const seats =
+          selectedKind === "team" ? Number(document.getElementById("wlseats").value) : 1;
+        if (!state.open) {
+          result.textContent = "La liste d’attente n’est pas ouverte.";
+          return;
+        }
+        if (Number(state.remaining) >= seats) {
+          result.textContent =
+            "Des places sont disponibles pour ce format. Fermez cette fenêtre pour revenir à l’inscription.";
+          return;
+        }
+        button.disabled = true;
+        result.textContent = "Enregistrement de votre demande…";
+        try {
+          const response = await api("waitlist", {
+            kind: selectedKind,
+            seats,
+            first: document.getElementById("wlfirst").value.trim(),
+            last: document.getElementById("wllast").value.trim(),
+            email: document.getElementById("wlemail").value.trim(),
+            phone: document.getElementById("wlphone").value.trim(),
+          });
+          result.textContent = response.message + " Référence : " + response.id;
+          result.className = "success";
+          form.reset();
+          syncWaitlistKind();
+        } catch (error) {
+          result.className = "notice";
+          result.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script></body
+  >
+</html>
