@@ -526,6 +526,22 @@
         }
 
       }
+
+      function verrouillerFormulaire(form, result, libelle, apres) {
+        form.querySelectorAll("input,select,button").forEach((el) => (el.disabled = true));
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "outline";
+        bouton.textContent = libelle;
+        bouton.style.marginTop = "14px";
+        bouton.addEventListener("click", () => {
+          form.reset();
+          form.querySelectorAll("input,select,button").forEach((el) => (el.disabled = false));
+          result.textContent = "";
+          if (apres) apres();
+        });
+        result.append(bouton);
+      }
       async function api(action, data) {
         const url = window.BACKYARD_CONFIG?.apiUrl;
         if (!url)
@@ -584,12 +600,12 @@
             runners,
           });
           renderPaymentSummary($("#result"), result, "Demande d’inscription reçue");
-          $("#form").reset();
-          choose("solo");
+          verrouillerFormulaire($("#form"), $("#result"), "Faire une autre inscription", () => { choose("solo"); refresh(); });
         } catch (error) {
           $("#result").textContent = "Inscription non confirmée : " + error.message;
         } finally {
-          await refresh();
+          if (!$("#result").querySelector(".success")) await refresh();
+          else { const s = await api("state").catch(() => null); if (s) { state = s; $("#opening").textContent = state.open ? `Inscriptions ouvertes · ${state.remaining} place(s) disponible(s).` : "Les inscriptions ne sont pas encore ouvertes."; } }
         }
       });
       choose("solo");
@@ -619,12 +635,11 @@
               quantity: Number(quantity.value),
             });
             renderPaymentSummary(result, response, "Commande de pains saucisse reçue");
-            form.reset();
-            total.textContent = "Total : 4 €";
+            verrouillerFormulaire(form, result, "Faire une autre commande", () => { total.textContent = "Total : 4 €"; });
           } catch (error) {
             result.textContent = "Erreur : " + error.message;
           } finally {
-            button.disabled = false;
+            if (!result.querySelector(".success")) button.disabled = false;
           }
         });
       })();</script
