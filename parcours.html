@@ -86,7 +86,7 @@
               href="assets/parcours.gpx"
               id="gpxlink"
               >Télécharger le GPX</a
-            ><p class="small"
+            ><p class="small hidden" id="maplegend"
               >Fond de carte topographique Esri. Utilisez + / − pour zoomer et faites glisser la
               carte pour vous déplacer.</p
             ></div
@@ -435,7 +435,7 @@
             );
           if (pts.length < 2) throw Error("Tracé insuffisant");
           if (!window.L) throw Error("Bibliothèque cartographique indisponible");
-          $("#map").classList.remove("hidden");
+          $("#map").classList.remove("hidden"); document.getElementById("maplegend")?.classList.remove("hidden");
           const map = L.map("map", { scrollWheelZoom: false });
           L.tileLayer(
             "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
@@ -1138,7 +1138,7 @@
     }
 
     // Masquer le tracé, le téléchargement et le bouton de recentrage.
-    for (const id of ["map", "gpxlink", "recenter"]) {
+    for (const id of ["map", "gpxlink", "recenter", "maplegend"]) {
       document.getElementById(id)?.classList.add("hidden");
     }
 
